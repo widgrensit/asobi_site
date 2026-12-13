@@ -62,23 +62,9 @@ client input  --->  server decides  --->  server broadcasts  --->  every client 
                 ~"The fighter's position lives on the server. A client cannot place the fighter; it can only ask. This is what stops two players disagreeing about the game, and it is why the interesting code is in Lua, not in the client."
             ]},
 
-            {h2, [], [~"Two ways to deploy (chosen later)"]},
+            {h2, [], [~"Where it runs"]},
             {p, [], [
-                ~"The same bundle runs on both paths. You pick one when you deploy; the choice does not change any game logic."
-            ]},
-            {p, [], [
-                {strong, [], [~"Cloud "]},
-                ~"- the managed platform at ",
-                {code, [], [~"console.asobi.dev"]},
-                ~", deployed with ",
-                {code, [], [~"asobi deploy"]},
-                ~". Your per-environment Postgres database is provisioned for you, and the guest-auth pepper is generated per environment. You write no config file; you set a few environment knobs. See the ",
-                {a, [{href, ~"/docs/configuration"}, az_navigate], [~"configuration"]},
-                ~" guide."
-            ]},
-            {p, [], [
-                {strong, [], [~"Self-hosted "]},
-                ~"- your own release of ",
+                ~"Your own release of ",
                 {code, [], [~"asobi"]},
                 ~" against your own Postgres. You configure it with ",
                 {code, [], [~"ASOBI_*"]},
@@ -90,27 +76,14 @@ client input  --->  server decides  --->  server broadcasts  --->  every client 
                 {a, [{href, ~"/docs/configuration"}, az_navigate], [~"configuration"]},
                 ~" guides."
             ]},
-            {p, [], [
-                ~"Every step in this track flags where Cloud and Self-hosted differ, labelled ",
-                {strong, [], [~"Cloud"]},
-                ~" and ",
-                {strong, [], [~"Self-hosted"]},
-                ~". Where a step is identical - all game logic, and every SDK call except the base server URL - it is written once and says so."
-            ]},
 
             checkpoint([
                 {p, [], [
-                    ~"You do not deploy anything yet. Confirm your chosen path is reachable, so the later deploy step just works."
+                    ~"You do not deploy anything yet. Pull the runtime image now, so the later deploy step just works:"
                 ]},
-                {p, [], [{strong, [], [~"Cloud"]}, ~" - log in to the platform:"]},
-                code(~"bash", ~"asobi login\n"),
-                {p, [], [
-                    ~"The device-code prompt should complete and report you as authenticated."
-                ]},
-                {p, [], [{strong, [], [~"Self-hosted"]}, ~" - pull the runtime image:"]},
                 code(~"bash", ~"docker pull ghcr.io/widgrensit/asobi:latest\n"),
                 {p, [], [
-                    ~"The pull should finish without error. You are ready when one of these succeeds."
+                    ~"The pull should finish without error."
                 ]}
             ]),
 

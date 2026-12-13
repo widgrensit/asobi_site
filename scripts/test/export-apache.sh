@@ -64,6 +64,8 @@ check "unknown path" 404 "$(status /no-such-page)"
 check "no directory listing" 403 "$(status /assets/js/)"
 check "moved route" 301 "$(status /docs/erlang/getting-started)"
 check "moved route target" "http://127.0.0.1:$port/docs/erlang/api" "$(location /docs/erlang/getting-started)"
+check "closed cloud page" "http://127.0.0.1:$port/docs/self-host" "$(location /cloud)"
+check "closed cloud docs" "http://127.0.0.1:$port/docs/self-host" "$(location /docs/cloud)"
 
 slug=$(find "$work/site/blog" -name '*.html' -printf '%f\n' | head -1 | sed 's|\.html$||')
 check "blog post" 200 "$(status "/blog/$slug")"

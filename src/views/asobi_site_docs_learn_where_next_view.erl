@@ -174,41 +174,29 @@ render(Bindings) ->
                 ]}
             ]},
 
-            {h2, [], [~"Cloud and self-hosted: what still differs"]},
+            {h2, [], [~"Operator secrets"]},
             {p, [], [
-                ~"The game logic and every client SDK call are identical on cloud and self-hosted; the only routine difference is the base server URL, which you set once. Write it once, run it anywhere."
+                ~"The game logic and every client SDK call stay the same wherever you run them; only the base server URL changes, and you set it once."
             ]},
             {p, [], [
-                ~"The exception is any feature that needs an ",
+                ~"Any feature that needs an ",
                 {strong, [], [~"operator secret"]},
-                ~":"
-            ]},
-            {ul, [], [
-                {li, [], [
-                    {strong, [], [~"Cloud"]},
-                    ~" (",
-                    {code, [], [~"asobi deploy"]},
-                    ~" / console.asobi.dev) auto-provisions per-environment secrets - the guest pepper and the per-project database - so a bundle that is off in dev is on in prod with no change."
-                ]},
-                {li, [], [
-                    {strong, [], [~"Self-hosted"]},
-                    ~" (your own release of ",
-                    {code, [], [~"asobi"]},
-                    ~", your own Postgres) you supply those yourself: the guest pepper via ",
-                    {code, [], [~"ASOBI_GUEST_VERIFIER_PEPPER"]},
-                    ~", and, for IAP, the store credentials via ",
-                    {code, [], [~"sys.config"]},
-                    ~" (",
-                    {code, [], [~"apple_bundle_id"]},
-                    ~", the Google service-account key). The feature code is the same; only where the secret comes from changes."
-                ]}
+                ~" needs you to supply it on your own release of ",
+                {code, [], [~"asobi"]},
+                ~": the guest pepper via ",
+                {code, [], [~"ASOBI_GUEST_VERIFIER_PEPPER"]},
+                ~", and, for IAP, the store credentials via ",
+                {code, [], [~"sys.config"]},
+                ~" (",
+                {code, [], [~"apple_bundle_id"]},
+                ~", the Google service-account key)."
             ]},
 
             checkpoint([
                 {p, [], [
                     ~"Prove the reference door works against the backend you already built - no bundle change, no new SDK code. With ",
                     {code, [], [~"asobi dev"]},
-                    ~" (or your self-hosted release) running, open two raw WebSocket connections to ",
+                    ~" (or your own release) running, open two raw WebSocket connections to ",
                     {code, [], [~"/ws"]},
                     ~" and authenticate each with ",
                     {code, [], [~"session.connect"]},

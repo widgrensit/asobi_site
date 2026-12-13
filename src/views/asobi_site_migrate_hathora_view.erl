@@ -118,7 +118,7 @@ render(Bindings) ->
                                         {
                                             ~"Pricing",
                                             ~"CCU-based + compute",
-                                            ~"Flat per-container (Cloud) or free (self-host)"
+                                            ~"Free (self-host)"
                                         },
                                         {
                                             ~"Hot reload",
@@ -171,9 +171,9 @@ render(Bindings) ->
                 {'div', [{class, ~"guide-section"}], [
                     {h2, [], [~"The exit story — why this won't happen again"]},
                     {p, [], [
-                        ~"Asobi is Apache-2.0 and self-hostable. If the managed ",
-                        ~"Cloud service ever goes away, you run the same container ",
-                        ~"on your own hardware and your game keeps working. No ",
+                        ~"Asobi is Apache-2.0 and you run it yourself: one ",
+                        ~"container on your own hardware, and your game keeps working ",
+                        ~"whatever happens to us. No ",
                         ~"re-architecture, no emergency migration, no \"we're ",
                         ~"pivoting to AI\" email."
                     ]},
@@ -185,8 +185,7 @@ render(Bindings) ->
                                     ~"https://github.com/widgrensit/asobi/blob/main/guides/exit.md"}
                             ],
                             [~"exit guide"]},
-                        ~" is a one-page runbook: how to move off Asobi Cloud to ",
-                        ~"your own hardware, how to keep a self-hosted fork alive ",
+                        ~" is a one-page runbook: how to keep a self-hosted fork alive ",
                         ~"if the project stalls, what data lives where."
                     ]}
                 ]},
@@ -209,13 +208,6 @@ render(Bindings) ->
                             ],
                             [~"full migration guide"]},
                         ~" on GitHub has the endpoint-by-endpoint mapping."
-                    ]},
-                    {p, [], [
-                        ~"Want the managed version from day one? ",
-                        {a, [{href, ~"/cloud"}, az_navigate], [~"Asobi Cloud"]},
-                        ~" opens for First-10 signups during Launch Week ",
-                        ~"(June 16–20, 2026) — €9/mo Indie tier, EU-sovereign, ",
-                        ~"same open-source core."
                     ]}
                 ]}
             ]}

@@ -352,13 +352,6 @@ which one receives the probe, so a healthy canary means at least one is alive. A
 single wedged shard shows up as a fraction of players timing out, and
 <code>asobi.dgram.recv_failed</code> plus client-side telemetry is where to catch that.</p>
 <p>Full event list in <a href="https://hexdocs.pm/asobi/observability.html">Observability</a>.</p>
-<h2 id="the-managed-cloud-does-not-have-this" tabindex="-1">The managed cloud does not have this</h2>
-<p><a href="https://hexdocs.pm/asobi/cloud.html">asobi cloud</a> is WebSocket-only and will stay that way until its
-network topology changes: Hetzner load balancers forward tcp/http/https only, and
-the ingress masquerades the client address, so a datagram plane cannot be exposed
-there at all.</p>
-<p>Self-host and cloud diverge on transport for the first time. Stated here rather
-than left for a reader to discover.</p>
 <h2 id="further-reading" tabindex="-1">Further reading</h2>
 <ul>
 <li><a href="/docs/configuration#the-datagram-gateway">Configuration</a> - every variable.</li>
@@ -723,16 +716,6 @@ single wedged shard shows up as a fraction of players timing out, and
 `asobi.dgram.recv_failed` plus client-side telemetry is where to catch that.
 
 Full event list in [Observability](https://hexdocs.pm/asobi/observability.html).
-
-## The managed cloud does not have this
-
-[asobi cloud](https://hexdocs.pm/asobi/cloud.html) is WebSocket-only and will stay that way until its
-network topology changes: Hetzner load balancers forward tcp/http/https only, and
-the ingress masquerades the client address, so a datagram plane cannot be exposed
-there at all.
-
-Self-host and cloud diverge on transport for the first time. Stated here rather
-than left for a reader to discover.
 
 ## Further reading
 

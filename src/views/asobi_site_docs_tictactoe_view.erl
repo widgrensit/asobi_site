@@ -329,13 +329,6 @@ leave(PlayerId, #{players := P} = State) ->
 docker compose restart asobi
 """
             ),
-            {p, [], [~"On managed cloud, ship it to an environment instead:"]},
-            code(
-                ~"bash",
-                ~"""
-asobi deploy prod lua
-"""
-            ),
             {p, [], [
                 ~"(Writing this in Erlang? Rebuild and restart the release, or ",
                 {code, [], [~"rebar3 shell"]},

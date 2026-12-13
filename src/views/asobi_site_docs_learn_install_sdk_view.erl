@@ -54,40 +54,23 @@ render(Bindings) ->
 
             {h2, [], [~"Point the client at your server"]},
             {p, [], [
-                ~"This is the ",
-                {strong, [], [~"only"]},
-                ~" place the client differs between managed cloud and self-hosting. Every SDK call after this - auth, match, world, input, state - is byte-for-byte identical on both. Only the base server URL changes."
-            ]},
-            {ul, [], [
-                {li, [], [
-                    {strong, [], [~"Cloud"]},
-                    ~" (",
-                    {code, [], [~"console.asobi.dev"]},
-                    ~" / ",
-                    {code, [], [~"asobi deploy"]},
-                    ~"): your environment gets a TLS hostname of the form ",
-                    {code, [], [~"{game}-{env}.{tenant}.asobi.dev"]},
-                    ~", e.g. ",
-                    {code, [], [~"pong-prod.acme.asobi.dev"]},
-                    ~", served over HTTPS/WSS on port 443. Copy it from the environment page in the console."
-                ]},
-                {li, [], [
-                    {strong, [], [~"Self-hosted"]},
-                    ~": your own release of ",
-                    {code, [], [~"asobi"]},
-                    ~" on your own host, plain HTTP/WS on port 8084 by default, e.g. ",
-                    {code, [], [~"localhost:8084"]},
-                    ~" in dev. See ",
-                    {a, [{href, ~"/docs/self-host"}, az_navigate], [~"self-hosting"]},
-                    ~" and ",
-                    {a, [{href, ~"/docs/configuration"}, az_navigate], [~"configuration"]},
-                    ~" for the ",
-                    {code, [], [~"ASOBI_*"]},
-                    ~" knobs."
-                ]}
+                ~"The base server URL is set once, here. Every SDK call after this - auth, match, world, input, state - uses it unchanged."
             ]},
             {p, [], [
-                ~"Cloud means TLS on (",
+                ~"Your own release of ",
+                {code, [], [~"asobi"]},
+                ~" on your own host serves plain HTTP/WS on port 8084 by default, e.g. ",
+                {code, [], [~"localhost:8084"]},
+                ~" in dev. See ",
+                {a, [{href, ~"/docs/self-host"}, az_navigate], [~"self-hosting"]},
+                ~" and ",
+                {a, [{href, ~"/docs/configuration"}, az_navigate], [~"configuration"]},
+                ~" for the ",
+                {code, [], [~"ASOBI_*"]},
+                ~" knobs."
+            ]},
+            {p, [], [
+                ~"In dev TLS is off. Behind TLS, turn it on (",
                 {code, [], [~"use_ssl"]},
                 ~" / ",
                 {code, [], [~"useSsl"]},
@@ -95,7 +78,7 @@ render(Bindings) ->
                 {code, [], [~"https"]},
                 ~"/",
                 {code, [], [~"wss"]},
-                ~"); self-host in dev means TLS off. Nothing else moves."
+                ~"). Nothing else moves."
             ]},
             {p, [], [
                 ~"The tabs below are in this order: Defold, Godot, Unity, Unreal, Dart/Flame, JavaScript, LOVE."
@@ -157,7 +140,7 @@ render(Bindings) ->
                 {code, [], [~"WebSocket"]},
                 ~"/",
                 {code, [], [~"fetch"]},
-                ~". asobi-js is a thin transport client: the REST/auth surface and the WebSocket take full URLs, so cloud versus self-host is just the scheme and host."
+                ~". asobi-js is a thin transport client: the REST/auth surface and the WebSocket take full URLs, so TLS or not is just the scheme."
             ]},
             {p, [], [
                 {strong, [], [~"LOVE. "]},
@@ -167,7 +150,7 @@ render(Bindings) ->
                 {code, [], [~"main.lua"]},
                 ~". Pure Lua, no LuaRocks. For ",
                 {code, [], [~"wss://"]},
-                ~" (cloud TLS) you need ",
+                ~" (TLS) you need ",
                 {code, [], [~"luasec"]},
                 ~" on the path - LÖVE does not bundle it. Create the client with ",
                 {code, [], [~"asobi.new({host, port, use_ssl})"]},
@@ -249,7 +232,7 @@ render(Bindings) ->
             }),
 
             {p, [], [
-                ~"Then create the client and point it at your server. Only the base URL changes:"
+                ~"Then create the client and point it at your server:"
             ]},
             ?stateless(asobi_site_tabbed_code, render, #{
                 id => ~"learn-install-sdk-b",
@@ -261,8 +244,7 @@ render(Bindings) ->
                             ~"""
                             local asobi = require("asobi.client")
 
-                            local client = asobi.create("localhost", 8084)                       -- self-hosted
-                            -- local client = asobi.create("pong-prod.acme.asobi.dev", 443, true)  -- cloud (TLS)
+                            local client = asobi.create("localhost", 8084)
                             """
                     },
                     #{
@@ -271,11 +253,8 @@ render(Bindings) ->
                         body =>
                             ~"""
                             func _ready() -> void:
-                                Asobi.host = "localhost"     # self-hosted
+                                Asobi.host = "localhost"
                                 Asobi.port = 8084
-                                # Asobi.host = "pong-prod.acme.asobi.dev"  # cloud (TLS)
-                                # Asobi.port = 443
-                                # Asobi.use_ssl = true
                             """
                     },
                     #{
@@ -285,8 +264,7 @@ render(Bindings) ->
                             ~"""
                             using Asobi;
 
-                            var client = new AsobiClient("localhost", port: 8084);                            // self-hosted
-                            // var client = new AsobiClient("pong-prod.acme.asobi.dev", port: 443, useSsl: true); // cloud (TLS)
+                            var client = new AsobiClient("localhost", port: 8084);
                             """
                     },
                     #{
@@ -297,8 +275,7 @@ render(Bindings) ->
                             #include "AsobiClient.h"
 
                             UAsobiClient* Client = NewObject<UAsobiClient>();
-                            Client->SetBaseUrl(TEXT("http://localhost:8084"));                 // self-hosted
-                            // Client->SetBaseUrl(TEXT("https://pong-prod.acme.asobi.dev"));   // cloud (TLS)
+                            Client->SetBaseUrl(TEXT("http://localhost:8084"));
                             """
                     },
                     #{
@@ -308,8 +285,7 @@ render(Bindings) ->
                             ~"""
                             import 'package:asobi/asobi.dart';
 
-                            final client = AsobiClient('localhost', port: 8084);                             // self-hosted
-                            // final client = AsobiClient('pong-prod.acme.asobi.dev', port: 443, useSsl: true); // cloud (TLS)
+                            final client = AsobiClient('localhost', port: 8084);
                             """
                     },
                     #{
@@ -319,12 +295,8 @@ render(Bindings) ->
                             ~"""
                             import { Asobi, AsobiWebSocket } from "@widgrensit/asobi";
 
-                            const sdk = new Asobi({ baseUrl: "http://localhost:8084" });                      // self-hosted REST
-                            const ws = new AsobiWebSocket({ url: "ws://localhost:8084/ws", token });          // self-hosted WS
-
-                            // Cloud (TLS):
-                            // const sdk = new Asobi({ baseUrl: "https://pong-prod.acme.asobi.dev" });
-                            // const ws = new AsobiWebSocket({ url: "wss://pong-prod.acme.asobi.dev/ws", token });
+                            const sdk = new Asobi({ baseUrl: "http://localhost:8084" });
+                            const ws = new AsobiWebSocket({ url: "ws://localhost:8084/ws", token });
                             """
                     },
                     #{
@@ -334,8 +306,7 @@ render(Bindings) ->
                             ~"""
                             local asobi = require("asobi")
 
-                            local client = asobi.new({host = "localhost", port = 8084})                                  -- self-hosted
-                            -- local client = asobi.new({host = "pong-prod.acme.asobi.dev", port = 443, use_ssl = true})  -- cloud (TLS)
+                            local client = asobi.new({host = "localhost", port = 8084})
                             """
                     }
                 ]

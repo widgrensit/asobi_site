@@ -151,35 +151,21 @@ render(Bindings) ->
                 {a, [{href, ~"/docs/world-server"}, az_navigate], [~"world-server"]},
                 ~" for the input-to-entity handling and ",
                 {a, [{href, ~"/docs/large-worlds"}, az_navigate], [~"large-worlds"]},
-                ~" for zone routing. Nothing on the server changes between cloud and self-hosting."
+                ~" for zone routing."
             ]},
 
-            {h2, [], [~"Base server URL - the only thing that differs per deployment"]},
+            {h2, [], [~"Base server URL"]},
             {p, [], [
-                ~"Every SDK call in this step is identical on cloud and self-hosted. The single difference is the base URL your client already connected to in step 2:"
-            ]},
-            {ul, [], [
-                {li, [], [
-                    {strong, [], [~"Cloud:"]},
-                    ~" the ",
-                    {code, [], [~"wss://"]},
-                    ~" URL of your deployed environment, shown by ",
-                    {code, [], [~"asobi deploy"]},
-                    ~" and in the console.asobi.dev environment view. Database and guest pepper were auto-provisioned; you configure nothing here."
-                ]},
-                {li, [], [
-                    {strong, [], [~"Self-hosted:"]},
-                    ~" your own host and port, ",
-                    {code, [], [~"ws(s)://<your-host>:8084/ws"]},
-                    ~" (default port 8084, single ",
-                    {code, [], [~"/ws"]},
-                    ~" endpoint), backed by your own Postgres."
-                ]}
+                ~"Every SDK call in this step uses the base URL your client already connected to in step 2: your own host and port, ",
+                {code, [], [~"ws(s)://<your-host>:8084/ws"]},
+                ~" (default port 8084, single ",
+                {code, [], [~"/ws"]},
+                ~" endpoint), backed by your own Postgres."
             ]},
             {p, [], [
                 ~"Because you are already connected, the calls below are written ",
                 {strong, [], [~"once"]},
-                ~" and are byte-for-byte the same on both."
+                ~"."
             ]},
 
             {h2, [], [~"Send input and render deltas - per SDK"]},

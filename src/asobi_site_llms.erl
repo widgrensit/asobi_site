@@ -28,7 +28,7 @@ summary() ->
         ~"and persistent worlds, matchmaking, guest and account auth, chat, economy and",
         ~"leaderboards, with client SDKs for Unity, Unreal, Godot, Defold, LOVE, Flame, Dart and",
         ~"JavaScript. Game logic is written in Lua and hot-reloads into a running match without",
-        ~"disconnecting players. Self-host it, or use the managed cloud."
+        ~"disconnecting players. You run it yourself: one container and Postgres."
     ].
 
 %% The highest-leverage part of the file. These are the mistakes an agent
@@ -39,7 +39,7 @@ notes() ->
     [
         ~"Every page below is linked as Markdown. Any page on the site has a Markdown variant at the same URL with .md appended, so https://asobi.dev/docs/lobbies becomes https://asobi.dev/docs/lobbies.md. Prefer it over the HTML.",
         ~"Game logic is authored in Lua. Erlang is the secondary path, needed only when embedding asobi as an OTP library; do not write Erlang callbacks unless asked.",
-        ~"Self-hosting needs the asobi server image and Postgres. It needs no account, no API key and no cloud signup. Asobi Cloud is separate and optional.",
+        ~"Self-hosting needs the asobi server image and Postgres. It needs no account, no API key and no signup. There is no hosted edition.",
         ~"One mode lives in match.lua. Several modes are declared in the config.lua manifest, never in match.lua.",
         ~"Matches are per-session and end; worlds are persistent and zone-partitioned. Choosing the wrong one is the most common design mistake.",
         ~"The server is authoritative. Clients send input and render state; they never own it.",
@@ -57,13 +57,8 @@ sections() ->
             },
             {
                 ~"/docs/quickstart",
-                ~"Quick start (self-host)",
+                ~"Quick start",
                 ~"A tiny Lua game, a running server and a connected client in under five minutes, with no signup or keys."
-            },
-            {
-                ~"/docs/cloud",
-                ~"Quick start (cloud)",
-                ~"Eight steps from installing the CLI to a deployed environment on console.asobi.dev."
             },
             {
                 ~"/docs/concepts",
@@ -330,7 +325,7 @@ sections() ->
             {
                 ~"/docs/tools/cli",
                 ~"asobi CLI",
-                ~"One static binary that scaffolds a game, runs a local backend and deploys bundles to managed environments."
+                ~"One static binary that scaffolds a game from a sample and runs a local backend."
             },
             {
                 ~"/docs/tools/dev",
@@ -451,15 +446,10 @@ sections() ->
             {
                 ~"/docs/faq",
                 ~"FAQ",
-                ~"Seven questions, including which SDK to pick and whether to self-host or use managed cloud."
+                ~"Seven questions, including which SDK to pick and where to run the server."
             }
         ]},
         {~"Optional", [
-            {
-                ~"/cloud",
-                ~"Asobi Cloud",
-                ~"Managed hosting in the EU, invite-only, with the open-source core as the exit path."
-            },
             {~"/showcase", ~"Showcase", ~"Projects you can clone and run against a real backend."},
             {
                 ~"/blog",
@@ -500,6 +490,8 @@ exclusions() ->
         ~"/blog/rss.xml",
         ~"/blog/:slug",
         ~"/docs/erlang/getting-started",
+        ~"/cloud",
+        ~"/docs/cloud",
         ~"/llms.txt",
         ~"/robots.txt",
         ~"/sitemap.xml"

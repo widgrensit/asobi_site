@@ -52,20 +52,6 @@ deleted, but they receive no fixes. Use <code>ghcr.io/widgrensit/asobi</code>.</
 <a href="https://github.com/widgrensit/asobi-dart">asobi-dart</a> and
 <a href="https://github.com/widgrensit/flame_asobi">flame_asobi</a>. Full table with docs
 and demos in the <a href="https://github.com/widgrensit/asobi/blob/main/README.md#client-sdks">README</a>.</p>
-<h2 id="the-commercial-layer" tabindex="-1">The commercial layer</h2>
-<p><strong>asobi.dev Cloud</strong> - managed hosting, running the same core as the node
-described above. <strong>Invite-only</strong>: an account is created only from an operator
-allowlist or an approved waitlist request. Join the waitlist at
-<a href="https://console.asobi.dev">console.asobi.dev</a>.</p>
-<p>The differences are operational, not functional. A cloud environment is created
-and fed Lua through the <code>asobi</code> CLI rather than a mounted <code>/app/game</code>, its
-console is reached from the dashboard rather than by holding an operator secret,
-and the environment's <code>sys.config</code> is not yours to write - which rules out
-platform sign-in, IAP receipt verification, extensions and runtime tuning.
-Everything about the game itself - callbacks, protocol, error codes - is
-identical. <a href="https://hexdocs.pm/asobi/cloud.html">Cloud</a> has the full list of what each side gets.</p>
-<p>If it disappears, the open-source node above is enough to run your game
-forever. See <a href="https://hexdocs.pm/asobi/exit.html">exit.md</a>.</p>
 <h2 id="which-one-do-i-start-with" tabindex="-1">Which one do I start with?</h2>
 <p>Run the image and write Lua. That is the default path and it needs no Erlang.</p>
 <p>Depend on the Hex package if you are writing Erlang callbacks - a hot loop, a
@@ -103,11 +89,6 @@ ops actions without forking asobi. See <a href="https://hexdocs.pm/asobi/extensi
 <li><strong>RPC method</strong> - how a client calls an extension. One WebSocket frame type:
 <code>rpc.call</code> in with a <code>method</code> and <code>params</code>, <code>rpc.ok</code> or <code>rpc.error</code> back,
 paired by <code>cid</code>.</li>
-<li><strong>Tenant</strong> - a studio or account in the managed cloud. Not a concept when
-self-hosting. See <a href="https://hexdocs.pm/asobi/cloud.html">Cloud</a>.</li>
-<li><strong>Bundle</strong> - the zip of <code>.lua</code> files the CLI uploads to a cloud environment,
-which the engine fetches and extracts at boot. The cloud equivalent of a
-mounted <code>/app/game</code>. Not a concept when self-hosting.</li>
 <li><strong>Game</strong> - the product you are shipping. One game may have many match modes
 and worlds.</li>
 </ul>
@@ -170,24 +151,6 @@ One per engine, all speaking the same WebSocket and REST protocol:
 [flame_asobi](https://github.com/widgrensit/flame_asobi). Full table with docs
 and demos in the [README](https://github.com/widgrensit/asobi/blob/main/README.md#client-sdks).
 
-## The commercial layer
-
-**asobi.dev Cloud** - managed hosting, running the same core as the node
-described above. **Invite-only**: an account is created only from an operator
-allowlist or an approved waitlist request. Join the waitlist at
-[console.asobi.dev](https://console.asobi.dev).
-
-The differences are operational, not functional. A cloud environment is created
-and fed Lua through the `asobi` CLI rather than a mounted `/app/game`, its
-console is reached from the dashboard rather than by holding an operator secret,
-and the environment's `sys.config` is not yours to write - which rules out
-platform sign-in, IAP receipt verification, extensions and runtime tuning.
-Everything about the game itself - callbacks, protocol, error codes - is
-identical. [Cloud](https://hexdocs.pm/asobi/cloud.html) has the full list of what each side gets.
-
-If it disappears, the open-source node above is enough to run your game
-forever. See [exit.md](https://hexdocs.pm/asobi/exit.html).
-
 ## Which one do I start with?
 
 Run the image and write Lua. That is the default path and it needs no Erlang.
@@ -230,11 +193,6 @@ Vocabulary you will meet throughout the docs.
 - **RPC method** - how a client calls an extension. One WebSocket frame type:
   `rpc.call` in with a `method` and `params`, `rpc.ok` or `rpc.error` back,
   paired by `cid`.
-- **Tenant** - a studio or account in the managed cloud. Not a concept when
-  self-hosting. See [Cloud](https://hexdocs.pm/asobi/cloud.html).
-- **Bundle** - the zip of `.lua` files the CLI uploads to a cloud environment,
-  which the engine fetches and extracts at boot. The cloud equivalent of a
-  mounted `/app/game`. Not a concept when self-hosting.
 - **Game** - the product you are shipping. One game may have many match modes
   and worlds.
 

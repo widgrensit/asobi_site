@@ -56,23 +56,18 @@ render(Bindings) ->
                         ~"and help shape the future of game backends on the BEAM."
                     ]},
                     {'div', [{class, ~"hero-actions"}], [
-                        {a, [{href, ~"/docs/samples"}, {class, ~"btn btn-primary"}, az_navigate], [
-                            ~"\x{25B6} Play a live match",
-                            {span, [{class, ~"arrow"}], [~" \x{2192}"]}
-                        ]},
+                        {a, [{href, ~"/docs/quickstart"}, {class, ~"btn btn-primary"}, az_navigate],
+                            [
+                                ~"Get started",
+                                {span, [{class, ~"arrow"}], [~" \x{2192}"]}
+                            ]},
                         {a,
                             [
-                                {href, ~"/docs/quickstart"},
+                                {href, ~"/docs/samples"},
                                 {class, ~"btn btn-secondary"},
                                 az_navigate
                             ],
-                            [~"Get started"]},
-                        {a,
-                            [
-                                {href, ~"https://console.asobi.dev"},
-                                {class, ~"btn btn-ghost"}
-                            ],
-                            [~"Sign in to Console"]}
+                            [~"Browse samples"]}
                     ]}
                 ]}
             ]},
@@ -601,35 +596,35 @@ render(Bindings) ->
                         {em, [], [~"minutes"]}
                     ]},
                     {p, [{class, ~"section-subtitle"}], [
-                        ~"Sign up on the console, then four commands to a live game."
+                        ~"Docker and four steps to a live game. No account, no keys."
                     ]},
                     {'div', [{class, ~"steps"}], [
                         {'div', [{class, ~"step"}], [
                             {'div', [{class, ~"step-number"}], [~"1"]},
                             {'div', [{class, ~"step-content"}], [
-                                {h3, [], [~"Sign up on the console"]},
-                                {p, [], [{code, [], [~"console.asobi.dev"]}]}
+                                {h3, [], [~"Write the game"]},
+                                {p, [], [{code, [], [~"game/match.lua"]}]}
                             ]}
                         ]},
                         {'div', [{class, ~"step"}], [
                             {'div', [{class, ~"step-number"}], [~"2"]},
                             {'div', [{class, ~"step-content"}], [
-                                {h3, [], [~"Authenticate the CLI"]},
-                                {p, [], [{code, [], [~"asobi login"]}]}
+                                {h3, [], [~"Run the server"]},
+                                {p, [], [{code, [], [~"docker compose up -d"]}]}
                             ]}
                         ]},
                         {'div', [{class, ~"step"}], [
                             {'div', [{class, ~"step-number"}], [~"3"]},
                             {'div', [{class, ~"step-content"}], [
-                                {h3, [], [~"Create an environment"]},
-                                {p, [], [{code, [], [~"asobi create prod"]}]}
+                                {h3, [], [~"Connect a client"]},
+                                {p, [], [{code, [], [~"localhost:8084"]}]}
                             ]}
                         ]},
                         {'div', [{class, ~"step"}], [
                             {'div', [{class, ~"step-number"}], [~"4"]},
                             {'div', [{class, ~"step-content"}], [
-                                {h3, [], [~"Deploy your Lua"]},
-                                {p, [], [{code, [], [~"asobi deploy prod game/"]}]}
+                                {h3, [], [~"Edit and reload"]},
+                                {p, [], [{code, [], [~"docker compose restart asobi"]}]}
                             ]}
                         ]}
                     ]},

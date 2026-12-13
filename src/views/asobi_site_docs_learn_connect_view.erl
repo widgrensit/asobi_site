@@ -56,36 +56,19 @@ render(Bindings) ->
                 ~" is the server deciding yes."
             ]},
 
-            {h2, [], [~"One thing differs: the base URL"]},
+            {h2, [], [~"The base URL"]},
             {p, [], [
-                ~"The only difference between managed cloud and self-hosting on this step is the URL you point the client at. The calls below are identical either way."
-            ]},
-            {ul, [], [
-                {li, [], [
-                    {strong, [], [~"Cloud"]},
-                    ~": use your environment's URL from the console at ",
-                    {code, [], [~"console.asobi.dev"]},
-                    ~" (a ",
-                    {code, [], [~"wss://"]},
-                    ~" address the platform issued when you deployed). The token comes from signing in against that same environment."
-                ]},
-                {li, [], [
-                    {strong, [], [~"Self-hosted"]},
-                    ~": your own release listens on port ",
-                    {code, [], [~"8084"]},
-                    ~" at ",
-                    {code, [], [~"/ws"]},
-                    ~", so ",
-                    {code, [], [~"ws://<your-host>:8084/ws"]},
-                    ~" (or ",
-                    {code, [], [~"wss://"]},
-                    ~" behind TLS). Default port and endpoint are in the ",
-                    {a, [{href, ~"/docs/configuration"}, az_navigate], [~"configuration guide"]},
-                    ~"."
-                ]}
-            ]},
-            {p, [], [
-                ~"Point the SDK at the right base URL and the rest of this page is the same on both."
+                ~"Your own release listens on port ",
+                {code, [], [~"8084"]},
+                ~" at ",
+                {code, [], [~"/ws"]},
+                ~", so ",
+                {code, [], [~"ws://<your-host>:8084/ws"]},
+                ~" (or ",
+                {code, [], [~"wss://"]},
+                ~" behind TLS). Default port and endpoint are in the ",
+                {a, [{href, ~"/docs/configuration"}, az_navigate], [~"configuration guide"]},
+                ~"."
             ]},
 
             {h2, [], [~"You need a token first"]},
@@ -298,7 +281,7 @@ render(Bindings) ->
                 {p, [], [~"Run your client. You should see exactly one line, something like:"]},
                 code(~"text", ~"connected, player_id=0192f3a1-7c4e-7a1b-9d2e-6f0b8c3a11ff\n"),
                 {p, [], [
-                    ~"If that line prints, the socket is open and the server has accepted your session. That is the entire step. If it does not print, check three things in order: the base URL matches your environment (cloud console URL versus self-hosted ",
+                    ~"If that line prints, the socket is open and the server has accepted your session. That is the entire step. If it does not print, check three things in order: the base URL points at your server (",
                     {code, [], [~":8084/ws"]},
                     ~"), you made an auth call before connecting, and you registered the ",
                     {code, [], [~"connected"]},
