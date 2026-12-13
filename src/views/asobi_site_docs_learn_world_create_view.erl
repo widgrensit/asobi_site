@@ -65,9 +65,7 @@ render(Bindings) ->
 
             {h2, [], [~"Write ", {code, [], [~"world.lua"]}]},
             {p, [], [
-                ~"A world script is a match script with world callbacks. The whole file is game logic, so it is ",
-                {strong, [], [~"identical on Cloud and self-hosted"]},
-                ~" - you write it once."
+                ~"A world script is a match script with world callbacks. The whole file is game logic - you write it once."
             ]},
             code(
                 ~"lua",
@@ -159,9 +157,7 @@ render(Bindings) ->
             {p, [], [
                 ~"Map a mode name to the script in ",
                 {code, [], [~"config.lua"]},
-                ~". This manifest is game logic too, so it is ",
-                {strong, [], [~"the same on Cloud and self-hosted"]},
-                ~"."
+                ~". This manifest is game logic too."
             ]},
             code(
                 ~"lua",
@@ -218,32 +214,22 @@ render(Bindings) ->
                 {code, [], [~"world_capacity_reached"]},
                 ~" (global cap) or ",
                 {code, [], [~"player_world_limit_reached"]},
-                ~" (per-player cap). Those caps are the only Cloud/self-hosted difference in this step:"
-            ]},
-            {ul, [], [
-                {li, [], [
-                    {strong, [], [~"Cloud:"]},
-                    ~" the platform supplies defaults; you tune nothing to get started."
+                ~" (per-player cap). Set them in ",
+                {code, [], [~"sys.config"]},
+                ~" - ",
+                {code, [], [~"{world_max, 1000}"]},
+                ~" and ",
+                {code, [], [~"{world_max_per_player, 5}"]},
+                ~". See ",
+                {a, [{href, ~"/docs/configuration"}, az_navigate], [
+                    ~"World capacity in Configuration"
                 ]},
-                {li, [], [
-                    {strong, [], [~"Self-hosted:"]},
-                    ~" set them in ",
-                    {code, [], [~"sys.config"]},
-                    ~" - ",
-                    {code, [], [~"{world_max, 1000}"]},
-                    ~" and ",
-                    {code, [], [~"{world_max_per_player, 5}"]},
-                    ~". See ",
-                    {a, [{href, ~"/docs/configuration"}, az_navigate], [
-                        ~"World capacity in Configuration"
-                    ]},
-                    ~"."
-                ]}
+                ~"."
             ]},
             {p, [], [
                 ~"Everything else about creating a world - the frame you send and the ",
                 {code, [], [~"world.joined"]},
-                ~" reply you get back - is identical on both, and identical across every client SDK apart from the base server URL. The full SDK-by-SDK join flow is ",
+                ~" reply you get back - is identical across every client SDK apart from the base server URL. The full SDK-by-SDK join flow is ",
                 {a, [{href, ~"/docs/learn/world-join"}, az_navigate], [~"step 11"]},
                 ~"; here we only need to see a world exist."
             ]},

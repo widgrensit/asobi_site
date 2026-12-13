@@ -3,7 +3,7 @@
 
 -export([render/1]).
 
--type active() :: home | features | sdks | demo | showcase | docs | blog | cloud | none.
+-type active() :: home | features | sdks | demo | showcase | docs | blog | none.
 -type bindings() :: #{active := active()}.
 
 -spec render(bindings()) -> asobi_site_html:html().
@@ -15,8 +15,6 @@ render(Bindings) ->
         {~"/showcase", ~"Showcase", {active, showcase}, true},
         {~"/docs", ~"Docs", {active, docs}, true},
         {~"/blog", ~"Blog", {active, blog}, true},
-        {~"/cloud", ~"Cloud", {active, cloud}, true},
-        {~"https://console.asobi.dev", ~"Sign in", {fixed, ~"nav-link-btn"}, false},
         {~"https://discord.gg/vYSfYYyXpu", ~"Discord", {fixed, ~"nav-link-btn"}, false},
         {~"https://github.com/widgrensit/asobi", ~"GitHub", {fixed, ~"nav-github"}, false}
     ],

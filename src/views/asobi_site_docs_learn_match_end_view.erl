@@ -161,11 +161,9 @@ render(Bindings) ->
                 ]}
             ]},
 
-            {h2, [], [~"Cloud and self-hosted are identical here"]},
+            {h2, [], [~"Pure game logic"]},
             {p, [], [
-                ~"Ending an arena round is pure game logic. It runs the same whether you deploy to Asobi Cloud with ",
-                {code, [], [~"asobi deploy"]},
-                ~" or run your own release of asobi + asobi_lua. There is no config, secret, or database difference for this step. Edit ",
+                ~"Ending an arena round is pure game logic. There is no config, secret, or database change for this step. Edit ",
                 {code, [], [~"match.lua"]},
                 ~", and the running server hot-reloads it between ticks."
             ]},

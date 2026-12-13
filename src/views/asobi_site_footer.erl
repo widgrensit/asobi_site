@@ -24,7 +24,6 @@ render(_Bindings) ->
                     {'div', [{class, ~"footer-col"}], [
                         {h4, [], [~"Product"]},
                         {a, [{href, ~"/"}, az_navigate], [~"Home"]},
-                        {a, [{href, ~"/cloud"}, az_navigate], [~"Cloud"]},
                         {a, [{href, ~"/demo"}, az_navigate], [~"Demo"]},
                         {a, [{href, ~"/showcase"}, az_navigate], [~"Showcase"]},
                         {a, [{href, ~"/brand"}, az_navigate], [~"Brand"]},

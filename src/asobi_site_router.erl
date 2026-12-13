@@ -14,7 +14,7 @@ routes(_Environment) ->
             %% .md appended), so a page cannot exist without one.
             routes => lists:flatten([
                 page(~"/", asobi_site_home_view, home),
-                page(~"/cloud", asobi_site_cloud_view, cloud),
+                moved(~"/cloud", ~"/docs/self-host"),
                 page(~"/unreal", asobi_site_unreal_view, sdks),
                 page(~"/unity", asobi_site_unity_view, sdks),
                 page(~"/godot", asobi_site_godot_view, sdks),
@@ -55,7 +55,7 @@ routes(_Environment) ->
                 docs(~"/docs/learn/world-run", asobi_site_docs_learn_world_run_view),
                 docs(~"/docs/learn/world-end", asobi_site_docs_learn_world_end_view),
                 docs(~"/docs/learn/where-next", asobi_site_docs_learn_where_next_view),
-                docs(~"/docs/cloud", asobi_site_docs_cloud_view),
+                moved(~"/docs/cloud", ~"/docs/self-host"),
                 docs(~"/docs/authentication", asobi_site_docs_auth_view),
                 docs(~"/docs/protocols/websocket", asobi_site_docs_websocket_view),
                 docs(~"/docs/protocols/rest", asobi_site_docs_rest_view),

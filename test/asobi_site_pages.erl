@@ -66,6 +66,8 @@ not_a_page() ->
         ~"/blog/rss.xml",
         ~"/blog/:slug",
         ~"/docs/erlang/getting-started",
+        ~"/cloud",
+        ~"/docs/cloud",
         ~"/llms.txt",
         ~"/robots.txt",
         ~"/sitemap.xml"

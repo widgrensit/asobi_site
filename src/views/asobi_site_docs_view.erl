@@ -16,14 +16,14 @@ render(Bindings) ->
                 ~"Asobi is an open-source game backend built on Erlang/OTP. ",
                 ~"Write your game logic in ",
                 {strong, [], [~"Lua"]},
-                ~", hot-reload it without kicking players, and run it your way: self-host it, or deploy to managed cloud. ",
+                ~", hot-reload it without kicking players, and run it on your own server: one container and Postgres. ",
                 ~"Prefer the BEAM? Asobi is a plain Erlang library underneath, so you can use it directly too."
             ]},
 
             {h2, [], [~"Get a game running in minutes"]},
             {'div', [{class, ~"docs-grid"}], [
                 {'div', [{class, ~"docs-card"}], [
-                    {h3, [], [~"Self-host - free, no account needed"]},
+                    {h3, [], [~"Free, no account needed"]},
                     {p, [], [
                         ~"Open source, Docker only. Runs fully local - no signup, no credentials, no cost. First match in under 5 minutes."
                     ]},
@@ -41,38 +41,14 @@ docker compose up -d
                                 {class, ~"btn btn-primary"},
                                 az_navigate
                             ],
-                            [~"Self-host quickstart \x{2192}"]}
-                    ]}
-                ]},
-                {'div', [{class, ~"docs-card"}], [
-                    {h3, [], [~"Deploy to cloud - we run it"]},
-                    {p, [], [
-                        ~"No Docker, no database to manage - we run it, EU-hosted. Deploy to a managed environment in about 10 minutes."
-                    ]},
-                    code(
-                        ~"bash",
-                        ~"""
-asobi login
-asobi init mygame
-asobi create prod
-asobi deploy prod lua
-"""
-                    ),
-                    {p, [], [
-                        {a,
-                            [
-                                {href, ~"/docs/cloud"},
-                                {class, ~"btn btn-primary"},
-                                az_navigate
-                            ],
-                            [~"Cloud quickstart \x{2192}"]}
+                            [~"Quickstart \x{2192}"]}
                     ]}
                 ]}
             ]},
 
             {'div', [{class, ~"docs-cta-row"}], [
                 {a, [{href, ~"/docs/samples"}, {class, ~"btn btn-primary"}, az_navigate], [
-                    ~"\x{25B6} Play a live match - no install \x{2192}"
+                    ~"Browse the samples \x{2192}"
                 ]},
                 {a,
                     [
@@ -184,7 +160,7 @@ asobi deploy prod lua
             {p, [], [
                 ~"Every node serves an operator console at ",
                 {code, [], [~"/console"]},
-                ~" - players, matches, the matchmaker, economy, chat and live runtime stats, behind a credential you set. It ships in asobi itself, so a self-hoster and a cloud tenant get the same one. See ",
+                ~" - players, matches, the matchmaker, economy, chat and live runtime stats, behind a credential you set. It ships in asobi itself. See ",
                 {a, [{href, ~"/docs/console"}, az_navigate], [~"the operator console"]},
                 ~"."
             ]},
@@ -193,9 +169,7 @@ asobi deploy prod lua
             {p, [], [
                 ~"Asobi is fully self-hostable - see ",
                 {a, [{href, ~"/docs/self-host"}, az_navigate], [~"the self-host guide"]},
-                ~". If you'd rather we run it for you, managed cloud hosting is live at ",
-                {a, [{href, ~"/cloud"}, az_navigate], [~"asobi.dev/cloud"]},
-                ~"."
+                ~". There is no hosted edition."
             ]},
 
             {h2, [], [~"Want something that isn't here?"]},

@@ -203,21 +203,7 @@ render(Bindings) ->
 
             {h2, [], [~"Deploy and boot"]},
             {p, [], [
-                ~"The bundle above is identical on both paths - ",
-                {code, [], [~"config.lua"]},
-                ~", ",
-                {code, [], [~"match.lua"]},
-                ~", and every callback are byte-for-byte the same whether you run managed cloud or your own release. Only how you boot it and where you read the log differ."
-            ]},
-            {p, [], [
-                {strong, [], [~"Cloud."]},
-                ~" ",
-                {code, [], [~"asobi deploy"]},
-                ~" pushes the bundle; the mode is registered on each rollout. Read the boot log in the console at console.asobi.dev (or via the CLI log stream). The per-environment database and guest pepper are already provisioned, so there is nothing else to wire up."
-            ]},
-            {p, [], [
-                {strong, [], [~"Self-hosted."]},
-                ~" Bring up the ",
+                ~"Bring up the ",
                 {code, [], [~"asobi"]},
                 ~" Docker image with your game directory mounted at ",
                 {code, [], [~"/app/game/"]},

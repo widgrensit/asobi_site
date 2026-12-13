@@ -77,27 +77,14 @@ render(Bindings) ->
                 ~". Two separate events, both needed."
             ]},
 
-            {h2, [], [~"Cloud vs self-hosted"]},
+            {h2, [], [~"Base URL"]},
             {p, [], [
-                ~"Identical on both. The only difference is the base server URL you configured your client with back in ",
+                ~"Use the base server URL you configured your client with back in ",
                 {a, [{href, ~"/docs/learn/install-sdk"}, az_navigate], [~"step 2"]},
-                ~":"
+                ~": your own host on port 8084, e.g. ",
+                {code, [], [~"ws://your-host:8084/ws"]},
+                ~"."
             ]},
-            {ul, [], [
-                {li, [], [
-                    {strong, [], [~"Cloud"]},
-                    ~": the environment URL from console.asobi.dev, connecting to ",
-                    {code, [], [~"/ws"]},
-                    ~"."
-                ]},
-                {li, [], [
-                    {strong, [], [~"Self-hosted"]},
-                    ~": your own host on port 8084, e.g. ",
-                    {code, [], [~"ws://your-host:8084/ws"]},
-                    ~"."
-                ]}
-            ]},
-            {p, [], [~"Every call below is byte-for-byte the same on both paths."]},
 
             {h2, [], [~"Per-SDK"]},
             {p, [], [

@@ -121,20 +121,12 @@ end
                 {code, [], [~"input.move_y"]},
                 ~" in ",
                 {code, [], [~"{-1, 0, 1}"]},
-                ~"); the server decides the new position, persists it, and remains the single source of truth. Nothing about this changes between Cloud and self-hosted - the Lua is identical everywhere."
+                ~"); the server decides the new position, persists it, and remains the single source of truth."
             ]},
 
             {h2, [], [~"Where the value actually lands"]},
             {p, [], [
-                ~"The game logic above is the same on both deployments. Only the database underneath differs, and you configure that once, out of band."
-            ]},
-            {p, [], [
-                {strong, [], [~"Cloud."]},
-                ~" Every environment gets its own managed Postgres database, provisioned for you when the environment is created. Connection details are injected into your deployment automatically. You never see a connection string, never run a migration, never touch the database. Deploy your bundle and storage just works."
-            ]},
-            {p, [], [
-                {strong, [], [~"Self-hosted."]},
-                ~" You bring your own Postgres (17+) and point Asobi at it. On the ",
+                ~"The database underneath is configured once, out of band. You bring your own Postgres (17+) and point Asobi at it. On the ",
                 {code, [], [~"asobi"]},
                 ~" Docker image this is a handful of ",
                 {code, [], [~"ASOBI_*"]},
@@ -200,19 +192,9 @@ ASOBI_DB_PASSWORD=postgres
                         ~" writes it."
                     ]},
                     {li, [], [
-                        ~"Restart the server:",
-                        {ul, [], [
-                            {li, [], [
-                                {strong, [], [~"Self-hosted:"]},
-                                ~" restart the container/release (e.g. ",
-                                {code, [], [~"docker compose restart"]},
-                                ~"). Your Postgres keeps running."
-                            ]},
-                            {li, [], [
-                                {strong, [], [~"Cloud:"]},
-                                ~" redeploy the environment. The managed database persists across deploys."
-                            ]}
-                        ]}
+                        ~"Restart the server: restart the container/release (e.g. ",
+                        {code, [], [~"docker compose restart"]},
+                        ~"). Your Postgres keeps running."
                     ]},
                     {li, [], [
                         ~"Add a temporary read at match start and log it:",

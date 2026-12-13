@@ -61,15 +61,13 @@ render(Bindings) ->
                 ~" joining, you race the server and drop the first frames. Register first, join second, every SDK."
             ]},
 
-            {h2, [], [~"Cloud vs self-hosted: identical here"]},
+            {h2, [], [~"WebSocket only"]},
             {p, [], [
-                ~"Every call below is the same whether you deploy to Asobi Cloud or self-host. The only difference is the base server URL you configured when you built the client back in ",
+                ~"Every call below goes to the base server URL you configured when you built the client back in ",
                 {a, [{href, ~"/docs/learn/install-sdk"}, az_navigate], [~"step 2"]},
-                ~": a ",
-                {code, [], [~"console.asobi.dev"]},
-                ~" environment URL for cloud, your own ",
+                ~": your own ",
                 {code, [], [~"host:8084"]},
-                ~" for self-hosted. Joining is WebSocket-only by design; there is no REST join. The wire reference is ",
+                ~". Joining is WebSocket-only by design; there is no REST join. The wire reference is ",
                 {a, [{href, ~"/docs/protocols/websocket"}, az_navigate], [
                     ~"WebSocket protocol -> Matches"
                 ]},

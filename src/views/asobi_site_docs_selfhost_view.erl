@@ -21,17 +21,6 @@ render(Bindings) ->
                 ~"This guide walks through three deployment targets: Docker Compose (dev), a single server (production), and Kubernetes (scale)."
             ]},
 
-            {'div', [{class, ~"docs-callout"}], [
-                {p, [], [
-                    {strong, [], [~"Prefer managed? "]},
-                    ~"Asobi Cloud is live - fully managed game servers, EU-sovereign hosting, per-environment scaling. ",
-                    {a, [{href, ~"/docs/cloud"}, az_navigate], [
-                        ~"See the cloud quickstart"
-                    ]},
-                    ~"."
-                ]}
-            ]},
-
             {h2, [], [~"Deployment targets"]},
             {'div', [{class, ~"docs-grid"}], [
                 {a, [{href, ~"#docker-compose"}, {class, ~"docs-card"}], [
@@ -338,10 +327,6 @@ spec:
                 {li, [], [
                     {a, [{href, ~"https://github.com/widgrensit/asobi-infra"}], [~"asobi-infra"]},
                     ~" - reference Helm stack for managed k8s."
-                ]},
-                {li, [], [
-                    {a, [{href, ~"/cloud"}, az_navigate], [~"Asobi Cloud"]},
-                    ~" - managed hosting, coming soon."
                 ]}
             ]}
         ]}

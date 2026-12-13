@@ -113,17 +113,7 @@ guest_auth = true
 """
             ),
             {p, [], [
-                ~"The operator half differs by deployment. This is the only place the two paths diverge."
-            ]},
-            {p, [], [
-                {strong, [], [~"Cloud."]},
-                ~" Declare ",
-                {code, [], [~"guest_auth = true"]},
-                ~" and nothing else. Each environment is provisioned with a stable per-environment pepper automatically, so the same bundle is off in dev (no pepper yet) and on in prod. You never handle the secret."
-            ]},
-            {p, [], [
-                {strong, [], [~"Self-hosted."]},
-                ~" You own both halves. Declare ",
+                ~"You own both halves. Declare ",
                 {code, [], [~"guest_auth = true"]},
                 ~" in Lua, and supply the pepper yourself. There is no ",
                 {code, [], [~"ASOBI_GUEST_AUTH"]},
@@ -163,9 +153,9 @@ ASOBI_GUEST_VERIFIER_PEPPER=<at-least-32-random-bytes>
 
             {h2, [], [~"Signing in as a guest (client)"]},
             {p, [], [
-                ~"One call per SDK, below. The signature is identical on cloud and self-hosted; only the base server URL you built the client with differs (",
+                ~"One call per SDK, below, against the base server URL you built the client with (",
                 {code, [], [~"http://localhost:8084"]},
-                ~" self-hosted, your environment URL on cloud). In every case you generate and persist ",
+                ~" locally). In every case you generate and persist ",
                 {code, [], [~"device_id"]},
                 ~" and ",
                 {code, [], [~"device_secret"]},
@@ -337,7 +327,7 @@ print("guest " .. tostring(data.player_id) .. " created=" .. tostring(data.creat
                     {code, [], [~"403 guest_auth_disabled"]},
                     ~", the server half is missing: check that ",
                     {code, [], [~"guest_auth = true"]},
-                    ~" is declared, and (self-hosted) that ",
+                    ~" is declared, and that ",
                     {code, [], [~"ASOBI_GUEST_VERIFIER_PEPPER"]},
                     ~" is set. If a resume returns ",
                     {code, [], [~"401 invalid_device_secret"]},

@@ -253,39 +253,19 @@ render(Bindings) ->
 
             {h2, [], [~"Deploy later (aside)"]},
             {p, [], [
-                ~"You do not deploy anything yet. When you do, ",
-                {strong, [], [~"the bundle is identical on both paths"]},
-                ~" and so is every client call except the base URL. Only where it runs, and where its secrets and database come from, differs:"
-            ]},
-            {ul, [], [
-                {li, [], [
-                    {strong, [], [~"Cloud"]},
-                    ~" (or push from ",
-                    {a, [{href, ~"https://console.asobi.dev"}], [~"console.asobi.dev"]},
-                    ~"): you upload the same ",
-                    {code, [], [~"lua/"]},
-                    ~" folder. The command names the target environment and the bundle directory:",
-                    code(~"bash", ~"asobi deploy prod lua\n"),
-                    {p, [], [
-                        ~"The per-project Postgres and the guest-auth pepper are provisioned per environment automatically; you never touch a database or a secret. You write no config file at all."
-                    ]}
-                ]},
-                {li, [], [
-                    {strong, [], [~"Self-hosted"]},
-                    ~" (your own release of ",
-                    {code, [], [~"asobi"]},
-                    ~", your own Postgres): you run the ",
-                    {code, [], [~"asobi"]},
-                    ~" image (or embed asobi as an Erlang dependency), point it at your Postgres, and set the ",
-                    {code, [], [~"ASOBI_*"]},
-                    ~" environment variables yourself. Guest auth additionally needs you to supply the pepper via ",
-                    {code, [], [~"ASOBI_GUEST_VERIFIER_PEPPER"]},
-                    ~". See ",
-                    {a, [{href, ~"/docs/self-host"}, az_navigate], [~"Self-hosting"]},
-                    ~" and ",
-                    {a, [{href, ~"/docs/configuration"}, az_navigate], [~"Configuration"]},
-                    ~"."
-                ]}
+                ~"You do not deploy anything yet. When you do, the bundle is the same ",
+                {code, [], [~"lua/"]},
+                ~" folder. You run the ",
+                {code, [], [~"asobi"]},
+                ~" image (or embed asobi as an Erlang dependency), point it at your own Postgres, and set the ",
+                {code, [], [~"ASOBI_*"]},
+                ~" environment variables yourself. Guest auth additionally needs you to supply the pepper via ",
+                {code, [], [~"ASOBI_GUEST_VERIFIER_PEPPER"]},
+                ~". See ",
+                {a, [{href, ~"/docs/self-host"}, az_navigate], [~"Self-hosting"]},
+                ~" and ",
+                {a, [{href, ~"/docs/configuration"}, az_navigate], [~"Configuration"]},
+                ~"."
             ]},
 
             checkpoint([

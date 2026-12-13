@@ -130,7 +130,7 @@ render(Bindings) ->
                 ~", which means finish the instant the world is empty. A few seconds of grace lets a player rejoin after a flaky connection without the world dying underneath them. Set it once in the mode script; nobody joining or leaving needs to know it exists."
             ]},
             {p, [], [
-                ~"This grace value is game logic, so it lives in the same Lua global on cloud and self-hosted alike - there is nothing to configure per environment. The full mode option table (including ",
+                ~"This grace value is game logic, so it lives in a Lua global - there is nothing to configure per environment. The full mode option table (including ",
                 {code, [], [~"empty_grace_ms"]},
                 ~", ",
                 {code, [], [~"zone_idle_timeout"]},
@@ -187,7 +187,7 @@ render(Bindings) ->
                     {li, [], [
                         ~"Boot the server (",
                         {code, [], [~"asobi dev"]},
-                        ~" locally, or your deployed environment)."
+                        ~" locally, or your own release)."
                     ]},
                     {li, [], [
                         ~"Join the arena from a client with a ",

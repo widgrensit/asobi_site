@@ -18,17 +18,7 @@ render(Bindings) ->
             {h1, [], [~"Quick start"]},
             {p, [{class, ~"docs-lede"}], [
                 ~"Write a tiny game in Lua, run the Asobi server, and connect a client. ",
-                ~"No signup, first match in under 5 minutes. You host the server yourself, or run it on managed Asobi ",
-                ~"(cloud) - the game and the client code are identical either way."
-            ]},
-
-            {'div', [{class, ~"docs-callout"}], [
-                {p, [], [
-                    {strong, [], [~"Want zero setup first? "]},
-                    ~"Play the Arena sample live in your browser - no install, no signup - on the ",
-                    {a, [{href, ~"/docs/samples"}, az_navigate], [~"samples page"]},
-                    ~", then come back here to build your own."
-                ]}
+                ~"No signup, first match in under 5 minutes, on a server you run yourself."
             ]},
 
             {'div', [{class, ~"docs-callout"}], [
@@ -49,9 +39,7 @@ render(Bindings) ->
             {'div', [{class, ~"docs-callout docs-callout-success"}], [
                 {p, [], [
                     {strong, [], [~"Nothing to sign up for. "]},
-                    ~"Self-host runs entirely on your machine - no Asobi account, no API key, no credentials. Under 5 minutes to a running match. Want us to host it instead? See the ",
-                    {a, [{href, ~"/docs/cloud"}, az_navigate], [~"cloud quickstart"]},
-                    ~"."
+                    ~"Self-host runs entirely on your machine - no Asobi account, no API key, no credentials. Under 5 minutes to a running match."
                 ]}
             ]},
 
@@ -246,10 +234,9 @@ wscat -c ws://localhost:8084/ws
 
             {h2, [], [~"4. Deploy changes"]},
             {p, [], [
-                ~"Deploying is shipping new Lua to the server. How you do it is the one thing that differs between hosting your own server and running on managed Asobi."
+                ~"Deploying is shipping new Lua to the server."
             ]},
 
-            {h3, [], [~"Self-hosted"]},
             {p, [], [
                 ~"Your game is the Lua in ",
                 {code, [], [~"./game"]},
@@ -277,50 +264,6 @@ COPY game/ /app/game
                 ~"No API key is involved anywhere: a self-hosted server authenticates players directly (step 3), and there is nothing to register with. You own the database, the TLS, and the restart."
             ]},
 
-            {h3, [], [~"Cloud (managed Asobi)"]},
-            {p, [], [
-                ~"On ",
-                {a, [{href, ~"https://console.asobi.dev"}], [~"console.asobi.dev"]},
-                ~" you get a hosted environment with an endpoint URL and hot-reload deploys through the CLI - new Lua loads with no dropped connections."
-            ]},
-            {p, [], [~"Install the CLI. On Linux and macOS:"]},
-            code(
-                ~"bash",
-                ~"""
-curl -fsSL https://raw.githubusercontent.com/widgrensit/asobi-cli/main/install.sh | sh
-"""
-            ),
-            {p, [], [
-                ~"On Windows (PowerShell), or via ",
-                {code, [], [~"winget install widgrensit.asobi"]},
-                ~":"
-            ]},
-            code(
-                ~"powershell",
-                ~"""
-irm https://raw.githubusercontent.com/widgrensit/asobi-cli/main/install.ps1 | iex
-"""
-            ),
-            {p, [], [~"Then, in any shell:"]},
-            code(
-                ~"bash",
-                ~"""
-asobi login
-asobi use <your-game>
-asobi deploy prod lua
-"""
-            ),
-            {p, [], [
-                {code, [], [~"asobi login"]},
-                ~" approves the CLI over a browser device-code flow; ",
-                {code, [], [~"asobi use"]},
-                ~" selects your game; ",
-                {code, [], [~"asobi deploy"]},
-                ~" ships and hot-loads your Lua. The CLI signs in for you - you never handle a key. Point your client SDK at the environment's endpoint URL instead of ",
-                {code, [], [~"localhost:8084"]},
-                ~"."
-            ]},
-
             {'div', [{class, ~"docs-callout docs-callout-success"}], [
                 {p, [], [
                     {strong, [], [~"That's it. "]},
@@ -343,10 +286,6 @@ asobi deploy prod lua
                 {li, [], [
                     {a, [{href, ~"/docs/self-host"}, az_navigate], [~"Self-host"]},
                     ~" - run Asobi on your own infrastructure for real."
-                ]},
-                {li, [], [
-                    {a, [{href, ~"/docs/cloud"}, az_navigate], [~"Cloud"]},
-                    ~" - environments, deploys, and billing on managed Asobi."
                 ]}
             ]}
         ]}

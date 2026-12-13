@@ -49,7 +49,7 @@ render(Bindings) ->
 
             {h2, [], [~"The server tick (Lua)"]},
             {p, [], [
-                ~"This is identical on Cloud and self-hosted - it is your game bundle, and the bundle does not change between deployments. Write it once."
+                ~"This is your game bundle, and the bundle does not change between deployments. Write it once."
             ]},
             {p, [], [
                 ~"Your fighter lives in match state. ",
@@ -113,17 +113,7 @@ render(Bindings) ->
                 ~" handler, then send input on a click. Register the state handler BEFORE you join - a state push can arrive the instant you are in, and a handler set afterwards misses it."
             ]},
             {p, [], [
-                ~"Connect and join were done in steps 3 and 7; only the base server URL differs between Cloud and self-hosted, and you set that once when you construct the client. The calls below are otherwise identical on both."
-            ]},
-            {ul, [], [
-                {li, [], [
-                    {strong, [], [~"Cloud: "]},
-                    ~"base URL is your environment URL from console.asobi.dev."
-                ]},
-                {li, [], [
-                    {strong, [], [~"Self-hosted: "]},
-                    ~"base URL is your own host on port 8084."
-                ]}
+                ~"Connect and join were done in steps 3 and 7. The base server URL - your own host on port 8084 - is set once when you construct the client."
             ]},
             {p, [], [
                 ~"Send one input per click, mapping the click direction to ",

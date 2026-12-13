@@ -67,14 +67,11 @@ render(Bindings) ->
                 ~"."
             ]},
 
-            {h2, [], [~"Should I self-host or use the managed cloud?"]},
+            {h2, [], [~"Is there a hosted version?"]},
             {p, [], [
-                ~"Both run the same engine. ",
+                ~"No. The hosted asobi.dev Cloud closed in 2026. ",
                 {a, [{href, ~"/docs/self-host"}, az_navigate], [~"Self-host"]},
-                ~" is free, Docker-only, no account. ",
-                {a, [{href, ~"/docs/cloud"}, az_navigate], [~"Managed cloud"]},
-                ~" runs it for you, EU-hosted. Your Lua bundle is identical either way, so you can move ",
-                ~"between them."
+                ~" is free, Docker-only, no account, and runs the same engine the hosted service did."
             ]},
 
             {h2, [], [~"What happens if Asobi disappears?"]},

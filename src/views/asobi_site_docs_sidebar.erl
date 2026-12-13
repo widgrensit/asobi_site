@@ -8,8 +8,7 @@ render(Bindings) ->
     Sections = [
         {~"Start here", [
             {~"/docs", ~"Overview"},
-            {~"/docs/cloud", ~"Quick start - Cloud (fastest)"},
-            {~"/docs/quickstart", ~"Quick start - Self-host"},
+            {~"/docs/quickstart", ~"Quick start"},
             {~"/docs/concepts", ~"Core concepts"}
         ]},
         {~"Onboard your engine", [
