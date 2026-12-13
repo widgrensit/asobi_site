@@ -335,8 +335,7 @@ See <a href="/docs/lua/api">Lua scripting</a>.</p>
 <p>Point the client at the asobi endpoint behind a feature flag. Monitor for 24h.
 Shut Hathora down.</p>
 <h2 id="deploy-story" tabindex="-1">Deploy story</h2>
-<p>asobi runs anywhere Docker runs. The managed version is
-<a href="https://asobi.dev/cloud">asobi.dev/cloud</a>, the same open-source core.</p>
+<p>asobi runs anywhere Docker runs. See <a href="https://hexdocs.pm/asobi/self-hosting.html">Self-hosting</a>.</p>
 <p>A single node holds 3,000-7,000 concurrent WebSocket connections in
 measurement, at 4.4ms p50 round-trip with 3,500 of them - see
 <a href="https://hexdocs.pm/asobi/benchmarks.html">Benchmarks</a>. Most games' first deployment is one small machine
@@ -690,8 +689,7 @@ Shut Hathora down.
 
 ## Deploy story
 
-asobi runs anywhere Docker runs. The managed version is
-[asobi.dev/cloud](https://asobi.dev/cloud), the same open-source core.
+asobi runs anywhere Docker runs. See [Self-hosting](https://hexdocs.pm/asobi/self-hosting.html).
 
 A single node holds 3,000-7,000 concurrent WebSocket connections in
 measurement, at 4.4ms p50 round-trip with 3,500 of them - see

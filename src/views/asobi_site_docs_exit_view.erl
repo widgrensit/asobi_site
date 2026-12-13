@@ -33,12 +33,7 @@ relicense: no BSL, no SSPL, no dual track. If the licence ever has to
 change we will fork our own project under a new name rather than take
 Apache-2.0 away from you.</li>
 <li><strong>No closed core.</strong> Every feature in the public repository is the feature
-you run. Our commercial cloud runs the same <code>asobi</code> library published here.
-It is a different release build - <code>ghcr.io/widgrensit/asobi_engine</code>, which
-fetches its Lua as a bundle rather than reading a mounted directory - so the
-artefact is not byte-identical to <code>ghcr.io/widgrensit/asobi:latest</code>, but the
-game code behind it is the code in this repository. There is no feature the
-cloud has and this repository does not. See <a href="https://hexdocs.pm/asobi/cloud.html">Cloud</a>.</li>
+you run. There is no hosted edition with extra features.</li>
 <li><strong>Public images mirrored.</strong> Published to GitHub Container Registry under
 <code>ghcr.io/widgrensit/*</code>. GHCR is free to pull without authentication, and you
 can mirror to your own registry.</li>
@@ -117,17 +112,9 @@ work; they are not what CI runs, so verify before you commit to one.</p>
 <li>The <code>#operations</code> channel on the <a href="https://discord.gg/vYSfYYyXpu">Discord</a></li>
 <li>The Erlang Forum (<code>erlangforums.com</code>), <code>#gamedev</code></li>
 </ul>
-<h2 id="what-is-not-covered-here" tabindex="-1">What is not covered here</h2>
-<p>This page covers the open-source node. The commercial <code>asobi.dev</code> cloud is a
-separate layer, described in <a href="https://hexdocs.pm/asobi/cloud.html">Cloud</a>. If we shut the managed service
-down, we commit to:</p>
-<ul>
-<li>60 days' notice minimum, in writing</li>
-<li>an export of your data, your scripts and your PostgreSQL dump in a form you
-can self-host</li>
-<li>best-effort migration help through the shutdown date</li>
-</ul>
-<p>The open-source side stays open source regardless.</p>
+<h2 id="the-hosted-service" tabindex="-1">The hosted service</h2>
+<p>The hosted asobi.dev Cloud closed in 2026. It ran the same <code>asobi</code> library
+published here, so nothing it offered is missing from this repository.</p>
 <h2 id="questions" tabindex="-1">Questions</h2>
 <p>Open an issue, post in the Discord <code>#operations</code> channel, or email
 <code>hello@asobi.dev</code>. If none of those still exist, fork the code, export your
@@ -156,12 +143,7 @@ you should not have to trust us.
    change we will fork our own project under a new name rather than take
    Apache-2.0 away from you.
 2. **No closed core.** Every feature in the public repository is the feature
-   you run. Our commercial cloud runs the same `asobi` library published here.
-   It is a different release build - `ghcr.io/widgrensit/asobi_engine`, which
-   fetches its Lua as a bundle rather than reading a mounted directory - so the
-   artefact is not byte-identical to `ghcr.io/widgrensit/asobi:latest`, but the
-   game code behind it is the code in this repository. There is no feature the
-   cloud has and this repository does not. See [Cloud](https://hexdocs.pm/asobi/cloud.html).
+   you run. There is no hosted edition with extra features.
 3. **Public images mirrored.** Published to GitHub Container Registry under
    `ghcr.io/widgrensit/*`. GHCR is free to pull without authentication, and you
    can mirror to your own registry.
@@ -272,18 +254,10 @@ If we go dark, someone is likely to pick up maintenance. Watch:
 - The `#operations` channel on the [Discord](https://discord.gg/vYSfYYyXpu)
 - The Erlang Forum (`erlangforums.com`), `#gamedev`
 
-## What is not covered here
+## The hosted service
 
-This page covers the open-source node. The commercial `asobi.dev` cloud is a
-separate layer, described in [Cloud](https://hexdocs.pm/asobi/cloud.html). If we shut the managed service
-down, we commit to:
-
-- 60 days' notice minimum, in writing
-- an export of your data, your scripts and your PostgreSQL dump in a form you
-  can self-host
-- best-effort migration help through the shutdown date
-
-The open-source side stays open source regardless.
+The hosted asobi.dev Cloud closed in 2026. It ran the same `asobi` library
+published here, so nothing it offered is missing from this repository.
 
 ## Questions
 

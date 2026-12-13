@@ -874,8 +874,7 @@ can and cannot do.</p>
 <h3 id="minted-tokens-managed-environments" tabindex="-1">Minted tokens (managed environments)</h3>
 <p>A managed environment takes a second kind of ops credential: a short-lived,
 env-scoped token minted by a control plane after it has authenticated the tenant
-and checked they own this environment. Self-hosting needs none of this, and
-<a href="https://hexdocs.pm/asobi/cloud.html#the-console">Cloud</a> walks the handoff end to end.</p>
+and checked they own this environment. Self-hosting needs none of this.</p>
 <pre><code class="language-erlang">{ops_token_secret, ~&quot;${ASOBI_OPS_TOKEN_SECRET}&quot;},
 {env_id, ~&quot;${GAME_ID}&quot;}
 </code></pre>
@@ -2049,8 +2048,7 @@ can and cannot do.
 
 A managed environment takes a second kind of ops credential: a short-lived,
 env-scoped token minted by a control plane after it has authenticated the tenant
-and checked they own this environment. Self-hosting needs none of this, and
-[Cloud](https://hexdocs.pm/asobi/cloud.html#the-console) walks the handoff end to end.
+and checked they own this environment. Self-hosting needs none of this.
 
 ```erlang
 {ops_token_secret, ~"${ASOBI_OPS_TOKEN_SECRET}"},

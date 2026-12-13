@@ -283,10 +283,8 @@ game-state transport is rarer in this category than the marketing suggests,
 and several of the obvious comparisons are WebSocket-over-TCP underneath.</li>
 <li>You need deep LiveOps tooling (A/B testing, segmentation, push campaigns)
 today.</li>
-<li>You need a fully managed cloud at hyperscaler breadth. asobi's managed
-version is <a href="https://asobi.dev/cloud">asobi.dev/cloud</a>, which is the same
-open-source core rather than a different product - invite-only today, and
-narrower than self-hosting in ways <a href="https://hexdocs.pm/asobi/cloud.html">Cloud</a> lists.</li>
+<li>You need a managed service. asobi is self-hosted only: you run the node on
+infrastructure you choose.</li>
 <li>You are building a single-player game that only needs analytics and IAP.
 Analytics plus a store validator is cheaper than any backend here.</li>
 </ul>
@@ -429,10 +427,8 @@ is CPU spent on message processing, not memory. Figures and method are in
   and several of the obvious comparisons are WebSocket-over-TCP underneath.
 - You need deep LiveOps tooling (A/B testing, segmentation, push campaigns)
   today.
-- You need a fully managed cloud at hyperscaler breadth. asobi's managed
-  version is [asobi.dev/cloud](https://asobi.dev/cloud), which is the same
-  open-source core rather than a different product - invite-only today, and
-  narrower than self-hosting in ways [Cloud](https://hexdocs.pm/asobi/cloud.html) lists.
+- You need a managed service. asobi is self-hosted only: you run the node on
+  infrastructure you choose.
 - You are building a single-player game that only needs analytics and IAP.
   Analytics plus a store validator is cheaper than any backend here.
 

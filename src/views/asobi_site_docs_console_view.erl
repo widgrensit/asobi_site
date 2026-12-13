@@ -84,7 +84,8 @@ anyway. The game is the product; a misconfigured operator surface must not take
 players offline. On success the node logs <code>console_enabled</code>.</p>
 <p>&quot;Nothing that can sign in&quot; means neither credential. A managed environment
 configures no <code>ops_secret</code> on purpose and passes this check on
-<code>ops_token_secret</code> + <code>env_id</code> instead - see <a href="https://hexdocs.pm/asobi/cloud.html#the-console">Cloud</a>.</p>
+<code>ops_token_secret</code> + <code>env_id</code> instead - see
+<a href="/docs/configuration#minted-tokens-managed-environments">Configuration</a>.</p>
 <p>The compose fragment, matching the production compose in
 <a href="https://hexdocs.pm/asobi/self-hosting.html">Self-hosting</a>:</p>
 <pre><code class="language-yaml">services:
@@ -354,8 +355,6 @@ front of more than one node. Make the route sticky.</p>
 <li><a href="/docs/protocols/rest#ops">REST API</a> - the per-route ops reference.</li>
 <li><a href="/docs/configuration#operator-console">Configuration</a> - every console key.</li>
 <li><a href="https://hexdocs.pm/asobi/self-hosting.html">Self-hosting</a> - the production compose this fits into.</li>
-<li><a href="https://hexdocs.pm/asobi/cloud.html#the-console">Cloud</a> - how a managed environment reaches this
-without an operator secret.</li>
 <li><a href="/docs/clustering">Clustering</a> - what is per node.</li>
 <li><a href="https://hexdocs.pm/asobi/extensions.html">Extensions</a> - declaring an operator action.</li>
 <li><a href="https://hexdocs.pm/asobi/console-extensions.html">Extending the operator console</a> - adding screens for
@@ -424,7 +423,8 @@ players offline. On success the node logs `console_enabled`.
 
 "Nothing that can sign in" means neither credential. A managed environment
 configures no `ops_secret` on purpose and passes this check on
-`ops_token_secret` + `env_id` instead - see [Cloud](https://hexdocs.pm/asobi/cloud.html#the-console).
+`ops_token_secret` + `env_id` instead - see
+[Configuration](https://asobi.dev/docs/configuration#minted-tokens-managed-environments).
 
 The compose fragment, matching the production compose in
 [Self-hosting](https://hexdocs.pm/asobi/self-hosting.html):
@@ -762,8 +762,6 @@ front of more than one node. Make the route sticky.
 - [REST API](https://asobi.dev/docs/protocols/rest#ops) - the per-route ops reference.
 - [Configuration](https://asobi.dev/docs/configuration#operator-console) - every console key.
 - [Self-hosting](https://hexdocs.pm/asobi/self-hosting.html) - the production compose this fits into.
-- [Cloud](https://hexdocs.pm/asobi/cloud.html#the-console) - how a managed environment reaches this
-  without an operator secret.
 - [Clustering](https://asobi.dev/docs/clustering) - what is per node.
 - [Extensions](https://hexdocs.pm/asobi/extensions.html) - declaring an operator action.
 - [Extending the operator console](https://hexdocs.pm/asobi/console-extensions.html) - adding screens for
