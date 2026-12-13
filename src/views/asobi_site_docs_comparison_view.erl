@@ -40,145 +40,145 @@ on one.</p>
 <thead>
 <tr>
 <th>Feature</th>
-<th style="text-align:center">asobi</th>
-<th style="text-align:center">Nakama</th>
-<th style="text-align:center">Colyseus</th>
-<th style="text-align:center">PlayFab</th>
+<th class="align-center">asobi</th>
+<th class="align-center">Nakama</th>
+<th class="align-center">Colyseus</th>
+<th class="align-center">PlayFab</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Runtime</td>
-<td style="text-align:center">BEAM (Erlang/OTP)</td>
-<td style="text-align:center">Go</td>
-<td style="text-align:center">Node.js</td>
-<td style="text-align:center">Cloud</td>
+<td class="align-center">BEAM (Erlang/OTP)</td>
+<td class="align-center">Go</td>
+<td class="align-center">Node.js</td>
+<td class="align-center">Cloud</td>
 </tr>
 <tr>
 <td>Authentication</td>
-<td style="text-align:center">Built-in</td>
-<td style="text-align:center">Built-in</td>
-<td style="text-align:center">Plugin</td>
-<td style="text-align:center">Built-in</td>
+<td class="align-center">Built-in</td>
+<td class="align-center">Built-in</td>
+<td class="align-center">Plugin</td>
+<td class="align-center">Built-in</td>
 </tr>
 <tr>
 <td>Anonymous / guest auth</td>
-<td style="text-align:center">Built-in, upgradeable, opt-in</td>
-<td style="text-align:center">Built-in</td>
-<td style="text-align:center">Manual</td>
-<td style="text-align:center">Built-in</td>
+<td class="align-center">Built-in, upgradeable, opt-in</td>
+<td class="align-center">Built-in</td>
+<td class="align-center">Manual</td>
+<td class="align-center">Built-in</td>
 </tr>
 <tr>
 <td>Player management</td>
-<td style="text-align:center">Built-in</td>
-<td style="text-align:center">Built-in</td>
-<td style="text-align:center">Manual</td>
-<td style="text-align:center">Built-in</td>
+<td class="align-center">Built-in</td>
+<td class="align-center">Built-in</td>
+<td class="align-center">Manual</td>
+<td class="align-center">Built-in</td>
 </tr>
 <tr>
 <td>Real-time multiplayer</td>
-<td style="text-align:center">WebSocket</td>
-<td style="text-align:center">WebSocket</td>
-<td style="text-align:center">WebSocket</td>
-<td style="text-align:center">WebSocket</td>
+<td class="align-center">WebSocket</td>
+<td class="align-center">WebSocket</td>
+<td class="align-center">WebSocket</td>
+<td class="align-center">WebSocket</td>
 </tr>
 <tr>
 <td>Server-authoritative game loop</td>
-<td style="text-align:center">Built-in, tick-based</td>
-<td style="text-align:center">Lua / Go / TS runtime</td>
-<td style="text-align:center">Room-based</td>
-<td style="text-align:center">CloudScript</td>
+<td class="align-center">Built-in, tick-based</td>
+<td class="align-center">Lua / Go / TS runtime</td>
+<td class="align-center">Room-based</td>
+<td class="align-center">CloudScript</td>
 </tr>
 <tr>
 <td>Matchmaking</td>
-<td style="text-align:center">Modes plus pluggable strategies</td>
-<td style="text-align:center">Query-based</td>
-<td style="text-align:center">Manual</td>
-<td style="text-align:center">Built-in</td>
+<td class="align-center">Modes plus pluggable strategies</td>
+<td class="align-center">Query-based</td>
+<td class="align-center">Manual</td>
+<td class="align-center">Built-in</td>
 </tr>
 <tr>
 <td>Leaderboards</td>
-<td style="text-align:center">ETS reads, PostgreSQL persistence</td>
-<td style="text-align:center">Built-in</td>
-<td style="text-align:center">Manual</td>
-<td style="text-align:center">Built-in</td>
+<td class="align-center">ETS reads, PostgreSQL persistence</td>
+<td class="align-center">Built-in</td>
+<td class="align-center">Manual</td>
+<td class="align-center">Built-in</td>
 </tr>
 <tr>
 <td>Virtual economy</td>
-<td style="text-align:center">Wallets, store, inventory</td>
-<td style="text-align:center">IAP validation</td>
-<td style="text-align:center">Manual</td>
-<td style="text-align:center">Built-in</td>
+<td class="align-center">Wallets, store, inventory</td>
+<td class="align-center">IAP validation</td>
+<td class="align-center">Manual</td>
+<td class="align-center">Built-in</td>
 </tr>
 <tr>
 <td>Friends / groups</td>
-<td style="text-align:center">Built-in</td>
-<td style="text-align:center">Built-in</td>
-<td style="text-align:center">Manual</td>
-<td style="text-align:center">Built-in</td>
+<td class="align-center">Built-in</td>
+<td class="align-center">Built-in</td>
+<td class="align-center">Manual</td>
+<td class="align-center">Built-in</td>
 </tr>
 <tr>
 <td>Chat</td>
-<td style="text-align:center">Built-in, channels plus DMs</td>
-<td style="text-align:center">Built-in</td>
-<td style="text-align:center">Manual</td>
-<td style="text-align:center">Manual</td>
+<td class="align-center">Built-in, channels plus DMs</td>
+<td class="align-center">Built-in</td>
+<td class="align-center">Manual</td>
+<td class="align-center">Manual</td>
 </tr>
 <tr>
 <td>Tournaments</td>
-<td style="text-align:center">Built-in</td>
-<td style="text-align:center">Built-in</td>
-<td style="text-align:center">Manual</td>
-<td style="text-align:center">Manual</td>
+<td class="align-center">Built-in</td>
+<td class="align-center">Built-in</td>
+<td class="align-center">Manual</td>
+<td class="align-center">Manual</td>
 </tr>
 <tr>
 <td>Cloud saves</td>
-<td style="text-align:center">Built-in</td>
-<td style="text-align:center">Storage API</td>
-<td style="text-align:center">Manual</td>
-<td style="text-align:center">Built-in</td>
+<td class="align-center">Built-in</td>
+<td class="align-center">Storage API</td>
+<td class="align-center">Manual</td>
+<td class="align-center">Built-in</td>
 </tr>
 <tr>
 <td>Notifications</td>
-<td style="text-align:center">Built-in</td>
-<td style="text-align:center">Built-in</td>
-<td style="text-align:center">Manual</td>
-<td style="text-align:center">Built-in</td>
+<td class="align-center">Built-in</td>
+<td class="align-center">Built-in</td>
+<td class="align-center">Manual</td>
+<td class="align-center">Built-in</td>
 </tr>
 <tr>
 <td>Background jobs</td>
-<td style="text-align:center">Shigoto, built-in</td>
-<td style="text-align:center">Manual</td>
-<td style="text-align:center">Manual</td>
-<td style="text-align:center">Scheduled tasks</td>
+<td class="align-center">Shigoto, built-in</td>
+<td class="align-center">Manual</td>
+<td class="align-center">Manual</td>
+<td class="align-center">Scheduled tasks</td>
 </tr>
 <tr>
 <td>Custom server-side logic</td>
-<td style="text-align:center">Lua callbacks plus extension RPC</td>
-<td style="text-align:center">Runtime modules and RPCs</td>
-<td style="text-align:center">Room handlers</td>
-<td style="text-align:center">CloudScript</td>
+<td class="align-center">Lua callbacks plus extension RPC</td>
+<td class="align-center">Runtime modules and RPCs</td>
+<td class="align-center">Room handlers</td>
+<td class="align-center">CloudScript</td>
 </tr>
 <tr>
 <td>Operator console</td>
-<td style="text-align:center">Built-in, read-only</td>
-<td style="text-align:center">Nakama Console, mutating</td>
-<td style="text-align:center">Monitor</td>
-<td style="text-align:center">Game Manager</td>
+<td class="align-center">Built-in, read-only</td>
+<td class="align-center">Nakama Console, mutating</td>
+<td class="align-center">Monitor</td>
+<td class="align-center">Game Manager</td>
 </tr>
 <tr>
 <td>Database</td>
-<td style="text-align:center">PostgreSQL, Kura ORM</td>
-<td style="text-align:center">PostgreSQL or CockroachDB</td>
-<td style="text-align:center">MongoDB / custom</td>
-<td style="text-align:center">Managed</td>
+<td class="align-center">PostgreSQL, Kura ORM</td>
+<td class="align-center">PostgreSQL or CockroachDB</td>
+<td class="align-center">MongoDB / custom</td>
+<td class="align-center">Managed</td>
 </tr>
 <tr>
 <td>Self-hosted</td>
-<td style="text-align:center">Yes</td>
-<td style="text-align:center">Yes</td>
-<td style="text-align:center">Yes</td>
-<td style="text-align:center">No</td>
+<td class="align-center">Yes</td>
+<td class="align-center">Yes</td>
+<td class="align-center">Yes</td>
+<td class="align-center">No</td>
 </tr>
 </tbody>
 </table>
