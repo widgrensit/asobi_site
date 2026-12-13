@@ -138,7 +138,8 @@ player would send. That is the whole callback surface: no <code>on_join</code>,
 plus the optional <code>names</code> list.</p>
 <p>Because a bot decides only from <code>state</code>, difficulty is a property of the
 script rather than a config knob: throttle a reaction delay or degrade target
-selection by keying per-bot state off <code>bot_id</code> in a module-level table.</p>
+selection by keying per-bot state off <code>bot_id</code> in a module-level table. That
+table survives between calls - see <a href="#timing-and-cooldowns">Timing and cooldowns</a>.</p>
 <h3 id="what-a-bot-script-gets" tabindex="-1">What a bot script gets</h3>
 <p>A bot script loads into the same hardened Luerl state a match script starts
 from, but <strong>without</strong> the <code>game.*</code> API. That namespace is installed only for
@@ -160,6 +161,13 @@ work; parent traversal and absolute paths are rejected.</li>
 <li>The two arguments of <code>think(bot_id, state)</code>, plus whatever the script itself
 defines at the top level. <code>state</code> is the match state as broadcast to
 players, so a bot sees what a client sees and nothing more.</li>
+<li>Whatever the script wrote to a global on an earlier call. A bot keeps one
+Luerl state for its whole life, so a global assigned inside <code>think</code> is still
+there on the next call - see <a href="#timing-and-cooldowns">Timing and cooldowns</a>.
+A call that fails is the exception: a <code>think</code> that raises, times out or
+overruns its heap is rolled back whole, so anything it assigned before the
+failure is gone. A deterministic failure therefore repeats forever, because
+every call re-runs from the same state and fails the same way.</li>
 </ul>
 <p>Anything else has to come through the match script: put the value in the state
 the match broadcasts and read it from <code>state</code>.</p>
@@ -233,6 +241,108 @@ function wander()
     }
 end
 </code></pre>
+<h2 id="timing-and-cooldowns" tabindex="-1">Timing and cooldowns</h2>
+<p><code>think</code> runs on its own fixed 100 ms loop. That loop is independent of the
+mode's <code>tick_rate</code>, so a bot in a 50 ms mode is asked for input every second
+match tick, and &quot;40 ticks&quot; means 4 seconds of bot calls, not 4 seconds of match
+ticks. Nothing in the bot loop is driven by the match clock.</p>
+<p>A bot keeps one Luerl state for its whole life, so the plain way to time
+something is to count your own calls:</p>
+<pre><code class="language-lua">-- game/bots/patient.lua
+
+calls = 0
+next_action = {}
+
+function think(bot_id, state)
+    calls = calls + 1
+
+    if (next_action[bot_id] or 0) &gt; calls then
+        return {}     -- still cooling down: send nothing this call
+    end
+
+    next_action[bot_id] = calls + 40   -- 40 calls at 100 ms = 4 seconds
+    return fire(bot_id, state)
+end
+</code></pre>
+<p><code>next_action</code> is keyed on <code>bot_id</code> because every bot in the mode runs this same
+script, but each one is its own process with its own Luerl state, so the table
+holds a single entry in practice. Key it anyway: it is what makes the script
+read correctly, and it is the shape you want if you ever fold two bots into one
+process.</p>
+<p>Returning <code>{}</code> is how a bot declines to act, and <code>return nil</code> does the same. A
+bare <code>return</code>, or falling off the end of <code>think</code>, does <strong>not</strong>: those return no
+values at all, which the platform reads as &quot;this call produced no input&quot; and
+answers with the built-in default AI. The bot then chases and shoots. Write
+<code>return {}</code> when you mean &quot;do nothing this call&quot;.</p>
+<p>An empty input still goes through <code>handle_input</code> while the match is running, so
+a match script that treats an empty input as a real one will see it - guard on
+the keys you care about rather than on the input being non-empty. In <code>waiting</code>
+and in <code>paused</code> the match server drops input instead, and a bot's loop runs in
+all three states.</p>
+<h3 id="timing-against-the-match-clock-instead" tabindex="-1">Timing against the match clock instead</h3>
+<p>Counting bot calls times the bot. When the cooldown is a <em>game rule</em> - a weapon
+that fires once every 4 seconds, whoever is holding it - time it against the
+match, not against <code>think</code>, so a bot and a human get the same rule. Broadcast a
+counter from the match script and read it from <code>state</code>:</p>
+<pre><code class="language-lua">-- game/match.lua
+function init(config)
+    return { tick_count = 0, players = {} }
+end
+
+function tick(state)
+    state.tick_count = state.tick_count + 1
+    return state
+end
+
+function get_state(player_id, state)
+    return { players = state.players, tick_count = state.tick_count }
+end
+</code></pre>
+<pre><code class="language-lua">-- game/bots/patient.lua
+
+next_action = {}
+
+function think(bot_id, state)
+    local now = state.tick_count or 0
+    if (next_action[bot_id] or 0) &gt; now then return {} end
+    next_action[bot_id] = now + 80    -- 80 match ticks at 50 ms = 4 seconds
+    return fire(bot_id, state)
+end
+</code></pre>
+<p><code>get_state</code> is the part that matters. A bot reads the broadcast state and
+nothing else, so a counter the match keeps but leaves out of <code>get_state</code> is
+<code>nil</code> in <code>think</code>, and both ways of handling that fail quietly. Written as above,
+<code>state.tick_count or 0</code> pins <code>now</code> at 0, the cooldown never expires and the bot
+goes silent for the rest of the match. Written without the <code>or 0</code>, comparing a
+number with <code>nil</code> raises, which costs the call and drops the bot to the default
+AI - silent to the client, and logged once a minute as
+<code>bot_think_error_falling_back_to_default_ai</code>. Broadcast the counter.</p>
+<p>This reads the same clock a human's input is judged against, and it survives a
+match that pauses or changes tick rate. It is also the honest place for a rule
+the server enforces: the match script should reject an early action whoever
+sent it, and then the bot's cooldown is an optimisation rather than the
+enforcement.</p>
+<p><code>os.clock()</code> is available and returns node uptime in seconds as a float, which
+works for a delta between two calls. It is not a date and not per-match; prefer
+one of the two counters above.</p>
+<p>Each <code>think</code> call is budgeted at 50 ms of wall clock, so a cooldown implemented
+by blocking inside <code>think</code> is a call the platform kills and replaces with the
+default AI. Return early instead.</p>
+<h3 id="what-a-bot-may-keep" tabindex="-1">What a bot may keep</h3>
+<p>Persistence is not a licence to hoard. The state a bot carries between calls is
+copied into every <code>think</code> call, so a script that keeps a large table alive makes
+every one of its own ticks more expensive - and Lua collection reclaims garbage,
+not what is still reachable, so nothing shrinks a table your script is holding.</p>
+<p>There is a ceiling. Past 10 MB of Luerl state, roughly 1.25 M words, the
+platform reloads the script and the bot starts again from the state it loads
+with: globals gone, cooldowns reset. That is logged as
+<code>bot_lua_state_reloaded</code> with the size that tripped it. Override the ceiling
+with <code>{asobi, [{max_bot_state_words, N}]}</code> if a mode genuinely needs a larger
+one.</p>
+<p>A cooldown table is nowhere near this: the examples above hold one integer per
+bot. What reaches the ceiling is a script accumulating history - appending every
+tick's <code>state</code> to a list, keeping a trail of positions with no bound. Keep a
+window, not a log.</p>
 <h2 id="multiple-bot-types" tabindex="-1">Multiple bot types</h2>
 <p>Every bot in a game mode runs the same script. To vary behaviour, branch
 inside <code>think</code>:</p>
@@ -477,7 +587,8 @@ plus the optional `names` list.
 
 Because a bot decides only from `state`, difficulty is a property of the
 script rather than a config knob: throttle a reaction delay or degrade target
-selection by keying per-bot state off `bot_id` in a module-level table.
+selection by keying per-bot state off `bot_id` in a module-level table. That
+table survives between calls - see [Timing and cooldowns](#timing-and-cooldowns).
 
 ### What a bot script gets
 
@@ -503,6 +614,13 @@ What is available:
 - The two arguments of `think(bot_id, state)`, plus whatever the script itself
   defines at the top level. `state` is the match state as broadcast to
   players, so a bot sees what a client sees and nothing more.
+- Whatever the script wrote to a global on an earlier call. A bot keeps one
+  Luerl state for its whole life, so a global assigned inside `think` is still
+  there on the next call - see [Timing and cooldowns](#timing-and-cooldowns).
+  A call that fails is the exception: a `think` that raises, times out or
+  overruns its heap is rolled back whole, so anything it assigned before the
+  failure is gone. A deterministic failure therefore repeats forever, because
+  every call re-runs from the same state and fails the same way.
 
 Anything else has to come through the match script: put the value in the state
 the match broadcasts and read it from `state`.
@@ -581,6 +699,130 @@ function wander()
     }
 end
 ```
+
+## Timing and cooldowns
+
+`think` runs on its own fixed 100 ms loop. That loop is independent of the
+mode's `tick_rate`, so a bot in a 50 ms mode is asked for input every second
+match tick, and "40 ticks" means 4 seconds of bot calls, not 4 seconds of match
+ticks. Nothing in the bot loop is driven by the match clock.
+
+A bot keeps one Luerl state for its whole life, so the plain way to time
+something is to count your own calls:
+
+```lua
+-- game/bots/patient.lua
+
+calls = 0
+next_action = {}
+
+function think(bot_id, state)
+    calls = calls + 1
+
+    if (next_action[bot_id] or 0) > calls then
+        return {}     -- still cooling down: send nothing this call
+    end
+
+    next_action[bot_id] = calls + 40   -- 40 calls at 100 ms = 4 seconds
+    return fire(bot_id, state)
+end
+```
+
+`next_action` is keyed on `bot_id` because every bot in the mode runs this same
+script, but each one is its own process with its own Luerl state, so the table
+holds a single entry in practice. Key it anyway: it is what makes the script
+read correctly, and it is the shape you want if you ever fold two bots into one
+process.
+
+Returning `{}` is how a bot declines to act, and `return nil` does the same. A
+bare `return`, or falling off the end of `think`, does **not**: those return no
+values at all, which the platform reads as "this call produced no input" and
+answers with the built-in default AI. The bot then chases and shoots. Write
+`return {}` when you mean "do nothing this call".
+
+An empty input still goes through `handle_input` while the match is running, so
+a match script that treats an empty input as a real one will see it - guard on
+the keys you care about rather than on the input being non-empty. In `waiting`
+and in `paused` the match server drops input instead, and a bot's loop runs in
+all three states.
+
+### Timing against the match clock instead
+
+Counting bot calls times the bot. When the cooldown is a *game rule* - a weapon
+that fires once every 4 seconds, whoever is holding it - time it against the
+match, not against `think`, so a bot and a human get the same rule. Broadcast a
+counter from the match script and read it from `state`:
+
+```lua
+-- game/match.lua
+function init(config)
+    return { tick_count = 0, players = {} }
+end
+
+function tick(state)
+    state.tick_count = state.tick_count + 1
+    return state
+end
+
+function get_state(player_id, state)
+    return { players = state.players, tick_count = state.tick_count }
+end
+```
+
+```lua
+-- game/bots/patient.lua
+
+next_action = {}
+
+function think(bot_id, state)
+    local now = state.tick_count or 0
+    if (next_action[bot_id] or 0) > now then return {} end
+    next_action[bot_id] = now + 80    -- 80 match ticks at 50 ms = 4 seconds
+    return fire(bot_id, state)
+end
+```
+
+`get_state` is the part that matters. A bot reads the broadcast state and
+nothing else, so a counter the match keeps but leaves out of `get_state` is
+`nil` in `think`, and both ways of handling that fail quietly. Written as above,
+`state.tick_count or 0` pins `now` at 0, the cooldown never expires and the bot
+goes silent for the rest of the match. Written without the `or 0`, comparing a
+number with `nil` raises, which costs the call and drops the bot to the default
+AI - silent to the client, and logged once a minute as
+`bot_think_error_falling_back_to_default_ai`. Broadcast the counter.
+
+This reads the same clock a human's input is judged against, and it survives a
+match that pauses or changes tick rate. It is also the honest place for a rule
+the server enforces: the match script should reject an early action whoever
+sent it, and then the bot's cooldown is an optimisation rather than the
+enforcement.
+
+`os.clock()` is available and returns node uptime in seconds as a float, which
+works for a delta between two calls. It is not a date and not per-match; prefer
+one of the two counters above.
+
+Each `think` call is budgeted at 50 ms of wall clock, so a cooldown implemented
+by blocking inside `think` is a call the platform kills and replaces with the
+default AI. Return early instead.
+
+### What a bot may keep
+
+Persistence is not a licence to hoard. The state a bot carries between calls is
+copied into every `think` call, so a script that keeps a large table alive makes
+every one of its own ticks more expensive - and Lua collection reclaims garbage,
+not what is still reachable, so nothing shrinks a table your script is holding.
+
+There is a ceiling. Past 10 MB of Luerl state, roughly 1.25 M words, the
+platform reloads the script and the bot starts again from the state it loads
+with: globals gone, cooldowns reset. That is logged as
+`bot_lua_state_reloaded` with the size that tripped it. Override the ceiling
+with `{asobi, [{max_bot_state_words, N}]}` if a mode genuinely needs a larger
+one.
+
+A cooldown table is nowhere near this: the examples above hold one integer per
+bot. What reaches the ceiling is a script accumulating history - appending every
+tick's `state` to a list, keeping a trail of positions with no bound. Keep a
+window, not a log.
 
 ## Multiple bot types
 

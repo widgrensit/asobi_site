@@ -62,6 +62,15 @@ through <code>asobi_lua_env:get_env(terrain_providers, ...)</code>.</p>
 <code>max_heap_size</code> with <code>kill =&gt; true</code>, and a reduction budget. A runaway loop or
 allocation kills
 the child, the parent gen_server sees <code>{error, timeout | heap_exhausted | reductions_exhausted}</code>, and the match or zone continues on its previous state.</p>
+<p><strong>This table describes the default <code>lua_vm_mode = copy</code>.</strong> Under <code>owned</code> the
+callback runs in the VM process rather than a spawned child, so <code>bounded_eval</code>
+is never entered and only the wall-clock column survives - as the VM's
+<code>gen_server:call</code> timeout. There is no reduction budget at all, and the heap cap
+is <code>vm_max_heap_words</code>, which defaults to <code>0</code>, meaning disabled. The failure
+mode inverts as well: under <code>copy</code> an overrun costs a tick, because the process
+killed is a throwaway; under <code>owned</code> the only killable process is the one
+holding the state, so the zone dies with its VM and restarts into its last
+snapshot.</p>
 <table>
 <thead>
 <tr>
@@ -162,6 +171,12 @@ the child, the parent gen_server sees <code>{error, timeout | heap_exhausted | r
 <td><strong>no</strong></td>
 <td>see below</td>
 </tr>
+<tr>
+<td><code>handle_effects/2</code></td>
+<td>world</td>
+<td><strong>no</strong></td>
+<td>see below</td>
+</tr>
 </tbody>
 </table>
 <p>The macros are not all in one place. Match budgets are <code>?*_TIMEOUT</code> in
@@ -170,8 +185,43 @@ the child, the parent gen_server sees <code>{error, timeout | heap_exhausted | r
 <code>?GET_STATE_TIMEOUT</code> in <code>asobi_lua_match_shared.erl</code>, and the bot <code>think</code>
 budget is a literal <code>50</code> at the call site in <code>asobi_bot.erl</code> rather than a
 macro. Grep for <code>asobi_lua_loader:call(</code> if you need the authoritative set.</p>
-<h2 id="handle-input-is-not-a-sandbox-boundary" tabindex="-1">handle-input is not a sandbox boundary</h2>
-<p><code>handle_input/3</code> is the one callback that does not spawn-isolate. At realistic
+<p>The budget bounds the callback, not the tick that carries it. The Luerl state is
+copied into the eval worker before the deadline is armed, at roughly 7 ms per
+MB, so a bridge holding a large state spends time on every tick that no budget
+in this table covers. That is what the adaptive collector and, for a bot,
+<code>max_bot_state_words</code> exist to bound - see
+<a href="/docs/lua/bots#what-a-bot-may-keep">What a bot may keep</a>.</p>
+<h2 id="the-anchors-are-written-past-_gs-metatable" tabindex="-1">The anchors are written past <code>_G</code>'s metatable</h2>
+<p>asobi holds Luerl references between callbacks, and Lua's root set is <code>_G</code>, the
+stack and the live call frames - so a reference Erlang is carrying is reachable
+only while something roots it. There are two anchors:</p>
+<ul>
+<li><code>game_state</code>, rooted for the duration of a collection.</li>
+<li>The entity map, rooted for the duration of an input batch
+(<code>handle_input_batch/2</code>). This one is live <strong>while your script runs</strong>, which
+the next section explains.</li>
+</ul>
+<p>Both are written <strong>raw</strong>, past any metatable the script has installed on <code>_G</code>.</p>
+<p>That matters because <code>setmetatable(_G, ...)</code> is permitted (above), and the
+metamethod-honouring setter would make asobi's own bookkeeping write run script
+code on the zone, world or match process itself - outside the spawned child, so
+with no wall-clock budget, no reduction budget and no heap cap. A <code>__newindex</code>
+that never returns would wedge that process permanently; an ordinary
+strict-globals <code>__newindex</code> that raises would make every collection silently
+fail while the collector reported itself healthy. Neither is reachable: the raw
+write runs no Lua and cannot fail.</p>
+<p>The collector's anchor is cleared again before the callback runs, so a script
+never observes that one. The batch anchor is different and deliberately so: it
+has to stay rooted across the calls it protects, so a script <strong>can</strong> see
+<code>__asobi_ref_anchor</code> in <code>pairs(_G)</code> and can clear it. Clearing it does not
+corrupt anything. asobi re-checks the anchor after every call with a raw read -
+which a <code>__index</code> metamethod cannot spoof, for the same reason the write cannot
+be intercepted - and a batch whose anchor has gone abandons the tick's inputs
+and hands the zone back the entity map it started with. The cost of tampering
+falls on the script that tampered.</p>
+<h2 id="handle-input-and-handle-effects-are-not-sandbox-boundaries" tabindex="-1">handle-input and handle-effects are not sandbox boundaries</h2>
+<p><code>handle_input/3</code> and <code>handle_effects/2</code> are the two callbacks that do not
+spawn-isolate. At realistic
 input rates - one tick times N players times the message rate - the per-call
 spawn cost dominated the actual Lua work: roughly 30 to 50 microseconds of
 spawn, monitor and heap-cap setup against 50 to 200 microseconds of input
@@ -185,6 +235,26 @@ by <code>apply_inputs/3</code> in <code>asobi_match_server</code> and in <code>a
 zone process indefinitely: the tick stops, no supervisor restart happens, and
 every later call against that process times out in its own caller. Blast radius
 is one match or one zone. Recovery is manual.</p>
+<p><code>handle_effects/2</code> is unbudgeted for the same reason and is batched for it: one
+spawn per effect would pay the marshalling cost on every projectile. It matters
+more than <code>handle_input/3</code> does, because the work it runs arrives from a
+<em>neighbouring zone</em> rather than from a player of its own. The bound that makes
+that safe is on the sending side, not here - an event is capped at 4 KB and a
+caller at 64 sends per tick, and the receiving zone caps its queue by count and
+by bytes. A <code>while true do end</code> in <code>handle_effects</code> still hangs the zone that
+owns it.</p>
+<p>Both are unbudgeted only under the default <code>lua_vm_mode = copy</code>. Under
+<code>lua_vm_mode = owned</code> the callback runs in the VM process behind a
+<code>gen_server:call</code>, so its timeout is a wall-clock bound - one that kills the VM
+and takes the zone's Lua state with it. See
+<a href="/docs/performance">Performance tuning</a> for that trade.</p>
+<p><code>game.zone.apply</code> is the one call that can send from inside <code>handle_input</code> into
+a <em>different</em> process, so it carries its own bound rather than relying on the
+caller having one: an event is capped at 4 KB and a caller at 64 sends per tick,
+both spent on the sender before the term is copied. The receiving zone caps what
+it queues as well (by count and by bytes), but that cap is only consulted once
+the message has already arrived, so the sender-side one is what keeps the blast
+radius at one zone. See <a href="/docs/world-server#seeing-across-a-seam">World server</a>.</p>
 <p>So treat <code>handle_input/3</code> as a hot path for trusted-author scripts, not as a
 boundary. Audit the inputs your script accepts, avoid dispatching on
 attacker-controlled strings, and treat it the way you would an Erlang
@@ -260,6 +330,16 @@ allocation kills
 the child, the parent gen_server sees `{error, timeout | heap_exhausted |
 reductions_exhausted}`, and the match or zone continues on its previous state.
 
+**This table describes the default `lua_vm_mode = copy`.** Under `owned` the
+callback runs in the VM process rather than a spawned child, so `bounded_eval`
+is never entered and only the wall-clock column survives - as the VM's
+`gen_server:call` timeout. There is no reduction budget at all, and the heap cap
+is `vm_max_heap_words`, which defaults to `0`, meaning disabled. The failure
+mode inverts as well: under `copy` an overrun costs a tick, because the process
+killed is a throwaway; under `owned` the only killable process is the one
+holding the state, so the zone dies with its VM and restarts into its last
+snapshot.
+
 | Callback | Bridge | Bounded | Budget |
 |---|---|---|---|
 | `init/1` | match, world | yes | 1000 ms match, 2000 ms world |
@@ -277,6 +357,7 @@ reductions_exhausted}`, and the match or zone continues on its previous state.
 | `terrain_provider/1` | world | yes | 2000 ms |
 | bot `think/2` | bot | yes | 50 ms |
 | `handle_input/3` | match, world | **no** | see below |
+| `handle_effects/2` | world | **no** | see below |
 
 The macros are not all in one place. Match budgets are `?*_TIMEOUT` in
 `asobi_lua_match.erl` and world budgets are `?*_TIMEOUT` in
@@ -285,9 +366,49 @@ The macros are not all in one place. Match budgets are `?*_TIMEOUT` in
 budget is a literal `50` at the call site in `asobi_bot.erl` rather than a
 macro. Grep for `asobi_lua_loader:call(` if you need the authoritative set.
 
-## handle-input is not a sandbox boundary
+The budget bounds the callback, not the tick that carries it. The Luerl state is
+copied into the eval worker before the deadline is armed, at roughly 7 ms per
+MB, so a bridge holding a large state spends time on every tick that no budget
+in this table covers. That is what the adaptive collector and, for a bot,
+`max_bot_state_words` exist to bound - see
+[What a bot may keep](https://asobi.dev/docs/lua/bots#what-a-bot-may-keep).
 
-`handle_input/3` is the one callback that does not spawn-isolate. At realistic
+## The anchors are written past `_G`'s metatable
+
+asobi holds Luerl references between callbacks, and Lua's root set is `_G`, the
+stack and the live call frames - so a reference Erlang is carrying is reachable
+only while something roots it. There are two anchors:
+
+- `game_state`, rooted for the duration of a collection.
+- The entity map, rooted for the duration of an input batch
+  (`handle_input_batch/2`). This one is live **while your script runs**, which
+  the next section explains.
+
+Both are written **raw**, past any metatable the script has installed on `_G`.
+
+That matters because `setmetatable(_G, ...)` is permitted (above), and the
+metamethod-honouring setter would make asobi's own bookkeeping write run script
+code on the zone, world or match process itself - outside the spawned child, so
+with no wall-clock budget, no reduction budget and no heap cap. A `__newindex`
+that never returns would wedge that process permanently; an ordinary
+strict-globals `__newindex` that raises would make every collection silently
+fail while the collector reported itself healthy. Neither is reachable: the raw
+write runs no Lua and cannot fail.
+
+The collector's anchor is cleared again before the callback runs, so a script
+never observes that one. The batch anchor is different and deliberately so: it
+has to stay rooted across the calls it protects, so a script **can** see
+`__asobi_ref_anchor` in `pairs(_G)` and can clear it. Clearing it does not
+corrupt anything. asobi re-checks the anchor after every call with a raw read -
+which a `__index` metamethod cannot spoof, for the same reason the write cannot
+be intercepted - and a batch whose anchor has gone abandons the tick's inputs
+and hands the zone back the entity map it started with. The cost of tampering
+falls on the script that tampered.
+
+## handle-input and handle-effects are not sandbox boundaries
+
+`handle_input/3` and `handle_effects/2` are the two callbacks that do not
+spawn-isolate. At realistic
 input rates - one tick times N players times the message rate - the per-call
 spawn cost dominated the actual Lua work: roughly 30 to 50 microseconds of
 spawn, monitor and heap-cap setup against 50 to 200 microseconds of input
@@ -302,6 +423,29 @@ by `apply_inputs/3` in `asobi_match_server` and in `asobi_zone`. There is no
 zone process indefinitely: the tick stops, no supervisor restart happens, and
 every later call against that process times out in its own caller. Blast radius
 is one match or one zone. Recovery is manual.
+
+`handle_effects/2` is unbudgeted for the same reason and is batched for it: one
+spawn per effect would pay the marshalling cost on every projectile. It matters
+more than `handle_input/3` does, because the work it runs arrives from a
+*neighbouring zone* rather than from a player of its own. The bound that makes
+that safe is on the sending side, not here - an event is capped at 4 KB and a
+caller at 64 sends per tick, and the receiving zone caps its queue by count and
+by bytes. A `while true do end` in `handle_effects` still hangs the zone that
+owns it.
+
+Both are unbudgeted only under the default `lua_vm_mode = copy`. Under
+`lua_vm_mode = owned` the callback runs in the VM process behind a
+`gen_server:call`, so its timeout is a wall-clock bound - one that kills the VM
+and takes the zone's Lua state with it. See
+[Performance tuning](https://asobi.dev/docs/performance) for that trade.
+
+`game.zone.apply` is the one call that can send from inside `handle_input` into
+a *different* process, so it carries its own bound rather than relying on the
+caller having one: an event is capped at 4 KB and a caller at 64 sends per tick,
+both spent on the sender before the term is copied. The receiving zone caps what
+it queues as well (by count and by bytes), but that cap is only consulted once
+the message has already arrived, so the sender-side one is what keeps the blast
+radius at one zone. See [World server](https://asobi.dev/docs/world-server#seeing-across-a-seam).
 
 So treat `handle_input/3` as a hot path for trusted-author scripts, not as a
 boundary. Audit the inputs your script accepts, avoid dispatching on

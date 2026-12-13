@@ -529,8 +529,8 @@ upgrade takes effect without waiting for every live match VM to end.</p>
 </tr>
 <tr>
 <td>Background jobs</td>
-<td>Nothing at all. The job row names the worker module</td>
-<td>nothing</td>
+<td>Same module list, filtered by <code>-behaviour(shigoto_worker)</code>, added to shigoto's <code>workers</code> at boot</td>
+<td>the host configures the queue</td>
 </tr>
 <tr>
 <td>Domain logic</td>
@@ -1510,7 +1510,7 @@ upgrade takes effect without waiting for every live match VM to end.
 |---|---|---|
 | Migrations | `application:get_key(App, modules)`, matched on `m<14 digits>_` | nothing |
 | Schemas | Same module list, filtered by "exports `table/0` and `fields/0`" | nothing |
-| Background jobs | Nothing at all. The job row names the worker module | nothing |
+| Background jobs | Same module list, filtered by `-behaviour(shigoto_worker)`, added to shigoto's `workers` at boot | the host configures the queue |
 | Domain logic | Nothing. They are modules; other code calls them | nothing |
 | RPC handlers | Cannot be inferred | `rpc/0` |
 | Lua namespace | Cannot be inferred | `lua/0` |
