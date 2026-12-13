@@ -280,10 +280,19 @@ asobi.world.player_joined        asobi.world.player_left
 asobi.world.phase_changed        asobi.world.tick
 asobi.zone.opened                asobi.zone.closed
 asobi.zone.tick_skipped          asobi.join.rate_limited
-asobi.rehome.rate_limited
+asobi.zone.cold                  asobi.zone.hot
+asobi.rehome.rate_limited        asobi.lua.state
 </code></pre>
 <p><code>asobi.world.tick</code> is sampled rather than emitted every tick - at 20 Hz per
 world an unsampled event is a metrics pipeline of its own.</p>
+<p><code>asobi.zone.cold</code> and <code>asobi.zone.hot</code> are the two halves of one gauge: a zone
+with nothing to simulate ticks at <code>cold_tick_divisor</code> instead of every tick, and
+these fire on the transition rather than per tick. On a large lazy world most
+zones should be cold most of the time, and a world where none are is a world
+paying the full per-callback cost for empty space. The direction worth an alert
+is the other one - a zone that goes cold and never comes back is a zone that has
+stopped responding to the players in it. See
+<a href="/docs/performance#zone-tick-hibernation-and-reaping">Performance tuning</a>.</p>
 <p><code>asobi.zone.tick_skipped</code> is the one to alert on. It counts zones the world
 tick skipped because they had not finished the previous one, so a healthy
 world never emits it at all and a sustained non-zero rate means a world that
@@ -292,6 +301,24 @@ normal; alert on the rate, not the event. Rising counts here usually mean a
 <code>zone_tick</code> doing too much, too many entities in one zone, or Lua memory that
 is no longer being collected - see
 <a href="/docs/performance#lua-memory">Performance tuning</a>.</p>
+<p><code>asobi.lua.state</code> is what tells you which of those it is. It reports <code>words</code>
+and <code>bytes</code> for the Luerl state behind one Lua bridge - a zone, a world, a
+match or a bot - about once a second per bridge
+(<code>asobi_lua.state_sample_interval_ms</code>). That size decides what a Lua tick
+costs, because asobi copies the whole state into the callback's eval worker at
+roughly 7 ms per MB, so a state climbing through tens of MB pushes a zone past
+its tick budget on its own. A healthy zone's state is flat; alert on the trend
+rather than a threshold.</p>
+<p>Metadata is <code>#{script, kind, world_id | match_id | bot_id, coords}</code>. <code>script</code>
+and <code>kind</code> (<code>zone | world | match | bot</code>) are label-safe; the identifiers and
+<code>coords</code> are unbounded and must not be labels. The event is per bridge process,
+so a world with a hundred live zones produces a hundred series - key them on
+<code>coords</code>, or whichever zone reported last overwrites the rest and you get one
+flapping gauge. A bot is the one bridge with no groupable identity of its own:
+its id carries a random discriminator, is never reused, and must not be keyed
+on. Group a match's bots on <code>match_id</code>. asobi also logs <code>lua_state_large</code> once per excursion past
+<code>state_warn_words</code> (~100 MB by default), for operators without a metrics
+pipeline attached.</p>
 <h3 id="gameplay-systems" tabindex="-1">Gameplay systems</h3>
 <pre><code>asobi.vote.started               asobi.vote.cast
 asobi.vote.resolved              asobi.chat.message_sent
@@ -587,11 +614,21 @@ asobi.world.player_joined        asobi.world.player_left
 asobi.world.phase_changed        asobi.world.tick
 asobi.zone.opened                asobi.zone.closed
 asobi.zone.tick_skipped          asobi.join.rate_limited
-asobi.rehome.rate_limited
+asobi.zone.cold                  asobi.zone.hot
+asobi.rehome.rate_limited        asobi.lua.state
 ```
 
 `asobi.world.tick` is sampled rather than emitted every tick - at 20 Hz per
 world an unsampled event is a metrics pipeline of its own.
+
+`asobi.zone.cold` and `asobi.zone.hot` are the two halves of one gauge: a zone
+with nothing to simulate ticks at `cold_tick_divisor` instead of every tick, and
+these fire on the transition rather than per tick. On a large lazy world most
+zones should be cold most of the time, and a world where none are is a world
+paying the full per-callback cost for empty space. The direction worth an alert
+is the other one - a zone that goes cold and never comes back is a zone that has
+stopped responding to the players in it. See
+[Performance tuning](https://asobi.dev/docs/performance#zone-tick-hibernation-and-reaping).
 
 `asobi.zone.tick_skipped` is the one to alert on. It counts zones the world
 tick skipped because they had not finished the previous one, so a healthy
@@ -601,6 +638,26 @@ normal; alert on the rate, not the event. Rising counts here usually mean a
 `zone_tick` doing too much, too many entities in one zone, or Lua memory that
 is no longer being collected - see
 [Performance tuning](https://asobi.dev/docs/performance#lua-memory).
+
+`asobi.lua.state` is what tells you which of those it is. It reports `words`
+and `bytes` for the Luerl state behind one Lua bridge - a zone, a world, a
+match or a bot - about once a second per bridge
+(`asobi_lua.state_sample_interval_ms`). That size decides what a Lua tick
+costs, because asobi copies the whole state into the callback's eval worker at
+roughly 7 ms per MB, so a state climbing through tens of MB pushes a zone past
+its tick budget on its own. A healthy zone's state is flat; alert on the trend
+rather than a threshold.
+
+Metadata is `#{script, kind, world_id | match_id | bot_id, coords}`. `script`
+and `kind` (`zone | world | match | bot`) are label-safe; the identifiers and
+`coords` are unbounded and must not be labels. The event is per bridge process,
+so a world with a hundred live zones produces a hundred series - key them on
+`coords`, or whichever zone reported last overwrites the rest and you get one
+flapping gauge. A bot is the one bridge with no groupable identity of its own:
+its id carries a random discriminator, is never reused, and must not be keyed
+on. Group a match's bots on `match_id`. asobi also logs `lua_state_large` once per excursion past
+`state_warn_words` (~100 MB by default), for operators without a metrics
+pipeline attached.
 
 ### Gameplay systems
 

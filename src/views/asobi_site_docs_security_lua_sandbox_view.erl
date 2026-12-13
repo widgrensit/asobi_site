@@ -40,6 +40,16 @@ structured logger and write straight to BEAM stdout. Use
 <code>game.log(level, message[, meta])</code>, which routes a structured, size-bounded
 line through the host logger behind a rate limit (per match or zone, plus a
 node-wide backstop). See the Logging section of the Lua scripting guide.</li>
+<li>Collection - <code>collectgarbage</code>. It runs a full mark-and-sweep of the state
+synchronously on the shared zone process, and Luerl's mark phase is
+superlinear in the live set, so a script calling it in a per-tick callback
+stalls every other player in that zone. It also decides when values asobi is
+holding between calls are freed, which is a correctness surface and not just a
+performance one. Nothing is lost: asobi collects each state on its own
+adaptive schedule, and Luerl's <code>collectgarbage</code> ignores every argument except
+<code>&quot;collect&quot;</code>, so there was never a working <code>&quot;count&quot;</code> to read memory with. Use
+the <code>[asobi, lua, state]</code> gauge instead - see
+<a href="https://hexdocs.pm/asobi/observability.html">Observability</a>.</li>
 </ul>
 <p><code>os.clock</code>, <code>os.date</code>, <code>os.difftime</code> and <code>os.time</code> stay, so games can timestamp.</p>
 <h2 id="replaced" tabindex="-1">Replaced</h2>
@@ -70,7 +80,7 @@ state, and the match or zone carries on. Failures surface as
 model</a> for the full table and
 where each macro lives.</p>
 <p><code>handle_input/3</code> is the exception. It runs inline in the calling process, so
-none of the three bounds apply to it. See <a href="/docs/security/lua-trust-model#handle-input-is-not-a-sandbox-boundary">what that
+none of the three bounds apply to it. See <a href="/docs/security/lua-trust-model#handle-input-and-handle-effects-are-not-sandbox-boundaries">what that
 costs</a>.</p>
 <p>The same wrapper covers the three places script-author-controlled code is
 evaluated rather than called:</p>
@@ -160,6 +170,16 @@ cannot reach them:
   `game.log(level, message[, meta])`, which routes a structured, size-bounded
   line through the host logger behind a rate limit (per match or zone, plus a
   node-wide backstop). See the Logging section of the Lua scripting guide.
+- Collection - `collectgarbage`. It runs a full mark-and-sweep of the state
+  synchronously on the shared zone process, and Luerl's mark phase is
+  superlinear in the live set, so a script calling it in a per-tick callback
+  stalls every other player in that zone. It also decides when values asobi is
+  holding between calls are freed, which is a correctness surface and not just a
+  performance one. Nothing is lost: asobi collects each state on its own
+  adaptive schedule, and Luerl's `collectgarbage` ignores every argument except
+  `"collect"`, so there was never a working `"count"` to read memory with. Use
+  the `[asobi, lua, state]` gauge instead - see
+  [Observability](https://hexdocs.pm/asobi/observability.html).
 
 `os.clock`, `os.date`, `os.difftime` and `os.time` stay, so games can timestamp.
 
@@ -199,7 +219,7 @@ where each macro lives.
 
 `handle_input/3` is the exception. It runs inline in the calling process, so
 none of the three bounds apply to it. See [what that
-costs](https://asobi.dev/docs/security/lua-trust-model#handle-input-is-not-a-sandbox-boundary).
+costs](https://asobi.dev/docs/security/lua-trust-model#handle-input-and-handle-effects-are-not-sandbox-boundaries).
 
 The same wrapper covers the three places script-author-controlled code is
 evaluated rather than called:

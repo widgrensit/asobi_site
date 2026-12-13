@@ -61,11 +61,8 @@ render(Bindings) ->
                         {src, ~"https://plausible.io/js/pa-0ZKJIXgHGED3w2z7Fnpd2.js"}
                     ],
                     []},
-                {script, [], [
-                    ~"window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},",
-                    ~"plausible.init=plausible.init||function(i){plausible.o=i||{}};",
-                    ~"plausible.init();"
-                ]}
+                %% A file rather than an inline script, so the CSP needs no 'unsafe-inline'.
+                {script, [{src, ~"/assets/js/plausible-init.js"}], []}
             ]},
             {body, [], [
                 ?inner_content,

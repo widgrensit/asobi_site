@@ -2451,3 +2451,8 @@ code {
 .brand-subhead { margin-top: var(--sp-7); }
 .brand-credit { margin-top: var(--sp-4); }
 .brand-legal { margin-top: var(--sp-6); color: var(--text-3); font-size: 0.9375rem; }
+
+/* Table column alignment from generated docs (replaces markdown-it's inline styles). */
+.align-left { text-align: left; }
+.align-center { text-align: center; }
+.align-right { text-align: right; }

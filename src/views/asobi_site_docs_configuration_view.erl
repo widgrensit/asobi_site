@@ -122,8 +122,9 @@ bots = { script = &quot;bots/arena_bot.lua&quot; }
 <p>World-mode games (<code>game_type = &quot;world&quot;</code>) read a further set of globals -
 <code>tick_rate</code>, <code>grid_size</code>, <code>zone_size</code>, <code>view_radius</code>, <code>persistent</code>,
 <code>lazy_zones</code>, <code>zone_idle_timeout</code>, <code>max_active_zones</code>,
-<code>spatial_grid_cell_size</code>, <code>cold_tick_divisor</code>, <code>empty_grace_ms</code>,
-<code>player_ttl_ms</code>. <a href="/docs/world-server">World server</a> documents those.</p>
+<code>spatial_grid_cell_size</code>, <code>cold_tick_divisor</code>, <code>border_band</code>,
+<code>empty_grace_ms</code>, <code>player_ttl_ms</code>. <a href="/docs/world-server">World server</a> documents
+those.</p>
 <p><strong>Where you put <code>guest_auth</code> and <code>registration</code> matters.</strong> They are read from
 <code>match.lua</code> in single-mode and from <code>config.lua</code> in multi-mode. A game with a
 <code>config.lua</code> manifest that declares <code>guest_auth = true</code> in <code>match.lua</code> instead
@@ -216,8 +217,9 @@ you write <code>sys.config</code> instead.</p>
 <p>Everything below goes under <code>{asobi, [...]}</code>.</p>
 <p>The Lua runtime used to be its own OTP application, so the keys it owns -
 <code>max_heap_words</code>, <code>max_reductions_per_ms</code>, <code>reload_mode</code>,
-<code>config_watch_interval</code>, <code>dev_errors</code>, <code>terrain_providers</code>, <code>lua_gc</code> and
-<code>rate_limits</code> -
+<code>reload_poll_interval_ms</code>, <code>lua_vm_mode</code>, <code>vm_max_heap_words</code>,
+<code>config_watch_interval</code>, <code>dev_errors</code>, <code>terrain_providers</code>, <code>lua_gc</code>,
+<code>state_warn_words</code>, <code>state_sample_interval_ms</code> and <code>rate_limits</code> -
 are still read from <code>asobi_lua</code> first and <code>asobi</code> second
 (<code>asobi_lua_env:get_env/2</code>). An existing <code>{asobi_lua, [...]}</code> block keeps
 working and there is nothing to migrate. Put new configuration under <code>{asobi, [...]}</code>.</p>
@@ -1020,6 +1022,34 @@ to the console, which is off until asked for.</p>
 </tbody>
 </table>
 <p>It has no environment variable; set it in <code>sys.config</code>.</p>
+<h3 id="node-local-kv" tabindex="-1">Node-local KV</h3>
+<p><code>game.kv</code> is a separate, in-memory tier for state that has to outlive a zone at
+tick rate - see <a href="https://hexdocs.pm/asobi/lua-api.html#node-local-kv">Lua API</a>. It is not part of the
+storage subsystem and is not switched off with it: it touches no database and
+serves no route.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kv_ttl_seconds</code></td>
+<td><code>3600</code></td>
+<td>How long an untouched <code>game.kv</code> entry lives. Every write refreshes it, so state in active use never ages out</td>
+</tr>
+<tr>
+<td><code>kv_max_keys</code></td>
+<td><code>100000</code></td>
+<td>Cap on distinct keys per node. Past it a new key is refused and asobi logs <code>kv_full</code>; an existing key stays writable</td>
+</tr>
+</tbody>
+</table>
+<p>Both are per node and take effect on the next write, so a running node can be
+retuned without a restart.</p>
 <h2 id="vote-templates" tabindex="-1">Vote templates</h2>
 <p>Reusable vote configurations, merged with the per-vote config from your game
 module:</p>
@@ -1156,9 +1186,18 @@ configurable; they are here so you can size clients accordingly.</p>
 </code></pre>
 <h2 id="background-jobs-shigoto" tabindex="-1">Background jobs (Shigoto)</h2>
 <pre><code class="language-erlang">{shigoto, [
-    {pool, asobi_repo}
+    {pool, asobi_repo},
+    {workers, [asobi_broadcast_worker]},
+    {queues, [{~&quot;default&quot;, 10}]},
+    {fanout_queues, [{~&quot;broadcast&quot;, 5, #{window =&gt; 120}}]}
 ]}
 </code></pre>
+<p>shigoto runs a job only when its worker is in <code>workers</code>. It does not start
+without <code>workers</code>, and refuses <code>[]</code> while it has queues. List <code>asobi_broadcast_worker</code> and your
+own workers. asobi adds the <code>shigoto_worker</code> modules of every installed
+extension when it starts; their queues still have to be configured here, and
+one that is not is logged as <code>shigoto_queue_not_configured</code>. The <code>broadcast</code>
+fanout queue carries session revocation to every node.</p>
 <h2 id="full-example-erlang-sysconfig" tabindex="-1">Full example (Erlang sys.config)</h2>
 <pre><code class="language-erlang">[
     {kura, [
@@ -1171,7 +1210,10 @@ configurable; they are here so you can size clients accordingly.</p>
         {pool_size, 20}
     ]},
     {shigoto, [
-        {pool, asobi_repo}
+        {pool, asobi_repo},
+        {workers, [asobi_broadcast_worker]},
+        {queues, [{~&quot;default&quot;, 10}]},
+        {fanout_queues, [{~&quot;broadcast&quot;, 5, #{window =&gt; 120}}]}
     ]},
     {asobi, [
         {rate_limits, #{
@@ -1307,8 +1349,9 @@ bots = { script = "bots/arena_bot.lua" }
 World-mode games (`game_type = "world"`) read a further set of globals -
 `tick_rate`, `grid_size`, `zone_size`, `view_radius`, `persistent`,
 `lazy_zones`, `zone_idle_timeout`, `max_active_zones`,
-`spatial_grid_cell_size`, `cold_tick_divisor`, `empty_grace_ms`,
-`player_ttl_ms`. [World server](https://asobi.dev/docs/world-server) documents those.
+`spatial_grid_cell_size`, `cold_tick_divisor`, `border_band`,
+`empty_grace_ms`, `player_ttl_ms`. [World server](https://asobi.dev/docs/world-server) documents
+those.
 
 **Where you put `guest_auth` and `registration` matters.** They are read from
 `match.lua` in single-mode and from `config.lua` in multi-mode. A game with a
@@ -1362,8 +1405,9 @@ Everything below goes under `{asobi, [...]}`.
 
 The Lua runtime used to be its own OTP application, so the keys it owns -
 `max_heap_words`, `max_reductions_per_ms`, `reload_mode`,
-`config_watch_interval`, `dev_errors`, `terrain_providers`, `lua_gc` and
-`rate_limits` -
+`reload_poll_interval_ms`, `lua_vm_mode`, `vm_max_heap_words`,
+`config_watch_interval`, `dev_errors`, `terrain_providers`, `lua_gc`,
+`state_warn_words`, `state_sample_interval_ms` and `rate_limits` -
 are still read from `asobi_lua` first and `asobi` second
 (`asobi_lua_env:get_env/2`). An existing `{asobi_lua, [...]}` block keeps
 working and there is nothing to migrate. Put new configuration under `{asobi,
@@ -2107,6 +2151,21 @@ to the console, which is off until asked for.
 
 It has no environment variable; set it in `sys.config`.
 
+### Node-local KV
+
+`game.kv` is a separate, in-memory tier for state that has to outlive a zone at
+tick rate - see [Lua API](https://hexdocs.pm/asobi/lua-api.html#node-local-kv). It is not part of the
+storage subsystem and is not switched off with it: it touches no database and
+serves no route.
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `kv_ttl_seconds` | `3600` | How long an untouched `game.kv` entry lives. Every write refreshes it, so state in active use never ages out |
+| `kv_max_keys` | `100000` | Cap on distinct keys per node. Past it a new key is refused and asobi logs `kv_full`; an existing key stays writable |
+
+Both are per node and take effect on the next write, so a running node can be
+retuned without a restart.
+
 ## Vote templates
 
 Reusable vote configurations, merged with the per-vote config from your game
@@ -2245,9 +2304,19 @@ Database configuration is under the `kura` application key:
 
 ```erlang
 {shigoto, [
-    {pool, asobi_repo}
+    {pool, asobi_repo},
+    {workers, [asobi_broadcast_worker]},
+    {queues, [{~"default", 10}]},
+    {fanout_queues, [{~"broadcast", 5, #{window => 120}}]}
 ]}
 ```
+
+shigoto runs a job only when its worker is in `workers`. It does not start
+without `workers`, and refuses `[]` while it has queues. List `asobi_broadcast_worker` and your
+own workers. asobi adds the `shigoto_worker` modules of every installed
+extension when it starts; their queues still have to be configured here, and
+one that is not is logged as `shigoto_queue_not_configured`. The `broadcast`
+fanout queue carries session revocation to every node.
 
 ## Full example (Erlang sys.config)
 
@@ -2263,7 +2332,10 @@ Database configuration is under the `kura` application key:
         {pool_size, 20}
     ]},
     {shigoto, [
-        {pool, asobi_repo}
+        {pool, asobi_repo},
+        {workers, [asobi_broadcast_worker]},
+        {queues, [{~"default", 10}]},
+        {fanout_queues, [{~"broadcast", 5, #{window => 120}}]}
     ]},
     {asobi, [
         {rate_limits, #{

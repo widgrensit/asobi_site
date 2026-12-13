@@ -171,6 +171,10 @@ function resolveLink(target, absolute) {
   return `https://hexdocs.pm/asobi/${guide[1]}.html${anchor}`;
 }
 
+// markdown-it aligns table columns with inline style attributes, which the
+// site's CSP (style-src 'self') blocks. Classes from app.css do the same job.
+html = html.replace(/ style="text-align:(left|center|right)"/g, ' class="align-$1"');
+
 // Rewrite .md cross-links AFTER splicing, so links inside callouts and tab
 // groups are covered too.
 html = html.replace(/href="([^"]+)"/g, (whole, target) => {

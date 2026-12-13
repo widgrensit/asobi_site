@@ -54,20 +54,40 @@ monitored the worker.</li>
 </ul>
 <p><code>handle_input/3</code> is the exception: it runs inline in the calling process with
 no child, so none of the three bounds apply. Its cost is a hung match or zone
-process, not a supervisor event - see <a href="/docs/security/lua-trust-model#handle-input-is-not-a-sandbox-boundary">handle-input is not a sandbox
+process, not a supervisor event - see <a href="/docs/security/lua-trust-model#handle-input-and-handle-effects-are-not-sandbox-boundaries">handle-input is not a sandbox
 boundary</a>.</p>
 <h3 id="the-heap-cap-is-per-eval-not-per-script" tabindex="-1">The heap cap is per eval, not per script</h3>
 <p>Each callback child carries <code>max_heap_size</code> with <code>kill =&gt; true</code>
 (<code>max_heap_words</code>, 5,000,000 words by default), so one runaway allocation is
-killed and surfaces as <code>{error, heap_exhausted}</code>. Nothing caps a script's
-steady footprint: a state that sits just under the limit is copied into every
-later eval, and the total across concurrent matches is unbounded. The decode
-depth cap of 64 levels bounds recursion at the bridge boundary, not table size.</p>
+killed and surfaces as <code>{error, heap_exhausted}</code>. The budget is measured
+against the state the callback was handed rather than being an absolute cap
+(asobi#536), so nothing caps a script's steady footprint at all: a state that
+grows without bound goes on being copied into every later eval, and the total
+across concurrent matches is unbounded. Watch <code>[asobi, lua, state]</code> for it.
+The decode depth cap of 64 levels bounds recursion at the bridge boundary, not
+table size.</p>
 <h3 id="the-per-callback-state-copy-is-linear" tabindex="-1">The per-callback state copy is linear</h3>
-<p>Each bounded callback spawns a child that takes a full copy of the Luerl state.
-Cost is linear in script-side allocation, so a script that deliberately builds
-large stable tables makes every later callback pay the copy. Watch for
-unexplained per-tick latency growth on long-lived matches.</p>
+<p>Each bounded callback spawns a child that takes a full copy of the Luerl state,
+at roughly 7 ms per MB. Cost is linear in script-side allocation, so a script
+that deliberately builds large stable tables makes every later callback pay the
+copy - a 62 MB state costs 418 ms per callback before the script runs a line.
+Watch <code>[asobi, lua, state]</code> and for unexplained per-tick latency growth on
+long-lived matches.</p>
+<p>That copy is also what the child's heap budget is measured from since
+asobi#536, which changes how much memory a node needs at peak. The child now
+completes instead of being killed at a fixed ceiling, so its peak is about
+<code>2 x state + max_heap_words</code> rather than <code>max_heap_words</code>, and zones tick in
+parallel - so the node-wide transient is roughly <code>3 x state</code> summed over every
+zone ticking at once, not <code>max_heap_words</code> per zone. Size a node for that
+rather than for the budget. It is a worst case under the cap, not a typical
+figure: measured peak is 1.2-1.5x the state. This is the one exposure #536
+widened; the unbounded persistent state described above predates it.</p>
+<p>One thing <code>[asobi, lua, state]</code> will not show you: Lua strings over 64 bytes
+are refc binaries and live off the process heap, so they are counted neither in
+the reported size nor against the eval cap. A state whose bulk is large strings
+grows invisibly to both. The reported number is the right one for what a
+callback copy costs, because refc binaries are not copied either, and the wrong
+one for what the node is holding.</p>
 <h2 id="deployment-hygiene" tabindex="-1">Deployment hygiene</h2>
 <h3 id="the-release-tree-in-the-container-is-writable" tabindex="-1">The release tree in the container is writable</h3>
 <p>The published image runs as the non-root <code>asobi</code> user, but its Dockerfile
@@ -154,23 +174,45 @@ Two limits are worth knowing:
 `handle_input/3` is the exception: it runs inline in the calling process with
 no child, so none of the three bounds apply. Its cost is a hung match or zone
 process, not a supervisor event - see [handle-input is not a sandbox
-boundary](https://asobi.dev/docs/security/lua-trust-model#handle-input-is-not-a-sandbox-boundary).
+boundary](https://asobi.dev/docs/security/lua-trust-model#handle-input-and-handle-effects-are-not-sandbox-boundaries).
 
 ### The heap cap is per eval, not per script
 
 Each callback child carries `max_heap_size` with `kill => true`
 (`max_heap_words`, 5,000,000 words by default), so one runaway allocation is
-killed and surfaces as `{error, heap_exhausted}`. Nothing caps a script's
-steady footprint: a state that sits just under the limit is copied into every
-later eval, and the total across concurrent matches is unbounded. The decode
-depth cap of 64 levels bounds recursion at the bridge boundary, not table size.
+killed and surfaces as `{error, heap_exhausted}`. The budget is measured
+against the state the callback was handed rather than being an absolute cap
+(asobi#536), so nothing caps a script's steady footprint at all: a state that
+grows without bound goes on being copied into every later eval, and the total
+across concurrent matches is unbounded. Watch `[asobi, lua, state]` for it.
+The decode depth cap of 64 levels bounds recursion at the bridge boundary, not
+table size.
 
 ### The per-callback state copy is linear
 
-Each bounded callback spawns a child that takes a full copy of the Luerl state.
-Cost is linear in script-side allocation, so a script that deliberately builds
-large stable tables makes every later callback pay the copy. Watch for
-unexplained per-tick latency growth on long-lived matches.
+Each bounded callback spawns a child that takes a full copy of the Luerl state,
+at roughly 7 ms per MB. Cost is linear in script-side allocation, so a script
+that deliberately builds large stable tables makes every later callback pay the
+copy - a 62 MB state costs 418 ms per callback before the script runs a line.
+Watch `[asobi, lua, state]` and for unexplained per-tick latency growth on
+long-lived matches.
+
+That copy is also what the child's heap budget is measured from since
+asobi#536, which changes how much memory a node needs at peak. The child now
+completes instead of being killed at a fixed ceiling, so its peak is about
+`2 x state + max_heap_words` rather than `max_heap_words`, and zones tick in
+parallel - so the node-wide transient is roughly `3 x state` summed over every
+zone ticking at once, not `max_heap_words` per zone. Size a node for that
+rather than for the budget. It is a worst case under the cap, not a typical
+figure: measured peak is 1.2-1.5x the state. This is the one exposure #536
+widened; the unbounded persistent state described above predates it.
+
+One thing `[asobi, lua, state]` will not show you: Lua strings over 64 bytes
+are refc binaries and live off the process heap, so they are counted neither in
+the reported size nor against the eval cap. A state whose bulk is large strings
+grows invisibly to both. The reported number is the right one for what a
+callback copy costs, because refc binaries are not copied either, and the wrong
+one for what the node is holding.
 
 ## Deployment hygiene
 
