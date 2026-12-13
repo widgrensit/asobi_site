@@ -115,6 +115,10 @@ work; they are not what CI runs, so verify before you commit to one.</p>
 <h2 id="the-hosted-service" tabindex="-1">The hosted service</h2>
 <p>The hosted asobi.dev Cloud closed in 2026. It ran the same <code>asobi</code> library
 published here, so nothing it offered is missing from this repository.</p>
+<p>Data from the hosted service is kept, encrypted, until 15 January 2027 and
+deleted then. Until that date a former customer can ask <code>hello@asobi.dev</code> for
+an export of their environments: a PostgreSQL dump they can restore into a
+self-hosted node.</p>
 <h2 id="questions" tabindex="-1">Questions</h2>
 <p>Open an issue, post in the Discord <code>#operations</code> channel, or email
 <code>hello@asobi.dev</code>. If none of those still exist, fork the code, export your
@@ -258,6 +262,11 @@ If we go dark, someone is likely to pick up maintenance. Watch:
 
 The hosted asobi.dev Cloud closed in 2026. It ran the same `asobi` library
 published here, so nothing it offered is missing from this repository.
+
+Data from the hosted service is kept, encrypted, until 15 January 2027 and
+deleted then. Until that date a former customer can ask `hello@asobi.dev` for
+an export of their environments: a PostgreSQL dump they can restore into a
+self-hosted node.
 
 ## Questions
 
