@@ -1,0 +1,101 @@
+name: Deploy
+
+# Publishes asobi.dev as static files on the Hetzner webhosting (agent_lab
+# ADR 0003). On every merge to main: export the site, add version.txt and
+# manifest.txt, sync it over SFTP into the site's own folder, then check that
+# https://asobi.dev/version.txt shows the commit just deployed.
+#
+# Rollback: run this workflow by hand with `ref` set to an earlier commit.
+#
+# The SFTP key lives only in the `production` environment, which allows the
+# main branch alone, so pull requests and forks never see it.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit to deploy (rollback). Empty deploys main.
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment: production
+    env:
+      SITE_URL: https://asobi.dev
+      SFTP_HOST: ${{ vars.WEBHOSTING_HOST }}
+      SFTP_USER: ${{ vars.WEBHOSTING_USER }}
+      SITE_DIR: ${{ vars.WEBHOSTING_DIR }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
+
+      - name: Only commits on main
+        run: |
+          git fetch --no-tags --depth=1000 origin main
+          git merge-base --is-ancestor HEAD origin/main || {
+            echo "::error::$(git rev-parse HEAD) is not on main"
+            exit 1
+          }
+
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          version-file: .tool-versions
+          version-type: strict
+
+      - name: Export
+        run: |
+          rebar3 as prod compile
+          scripts/export.escript _site
+          git rev-parse HEAD > _site/version.txt
+          (cd _site && find . -type f ! -name manifest.txt -printf '%P\n' | LC_ALL=C sort | xargs -d '\n' sha256sum) > _site/manifest.txt
+          echo "$(wc -l < _site/manifest.txt) files, version $(cat _site/version.txt)"
+
+      - name: Sync over SFTP
+        env:
+          SFTP_KEY: ${{ secrets.WEBHOSTING_SSH_KEY }}
+        run: |
+          # sync deletes whatever is not in _site, so it must only ever point
+          # at this site's own folder, never public_html itself.
+          case "$SITE_DIR" in
+            public_html/?*) ;;
+            *) echo "::error::WEBHOSTING_DIR must be a folder under public_html/, got '$SITE_DIR'"; exit 1 ;;
+          esac
+          [ -n "$SFTP_HOST" ] && [ -n "$SFTP_USER" ] && [ -n "$SFTP_KEY" ] || {
+            echo "::error::WEBHOSTING_HOST, WEBHOSTING_USER and the WEBHOSTING_SSH_KEY secret must be set on the production environment"
+            exit 1
+          }
+          sudo apt-get install -y --no-install-recommends rclone >/dev/null
+          key=$(mktemp)
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$SFTP_KEY" > "$key"
+          rclone sync _site ":sftp:$SITE_DIR" \
+            --sftp-host "$SFTP_HOST" \
+            --sftp-user "$SFTP_USER" \
+            --sftp-key-file "$key" \
+            --sftp-known-hosts-file deploy/known_hosts \
+            --sftp-disable-hashcheck \
+            --stats-one-line --stats 0
+
+      - name: Live version
+        run: |
+          want=$(cat _site/version.txt)
+          for _ in $(seq 1 10); do
+            got=$(curl -fsS "$SITE_URL/version.txt" || true)
+            [ "$got" = "$want" ] && { echo "$SITE_URL serves $want"; exit 0; }
+            sleep 6
+          done
+          echo "::error::$SITE_URL/version.txt shows '$got', expected $want"
+          exit 1
