@@ -21,7 +21,7 @@ trap cleanup EXIT
 # Local Apache has no TLS, so the copy under test drops the HTTPS redirect,
 # which is checked on its own further down against the untouched file.
 cp "$work/site/.htaccess" "$work/htaccess.orig"
-grep -v -e '%{HTTPS} off' -e 'https://%{HTTP_HOST}' "$work/htaccess.orig" >"$work/site/.htaccess"
+grep -v -e '%{HTTPS} off' -e 'https://%{HTTP_HOST}' -e 'acme-challenge' "$work/htaccess.orig" >"$work/site/.htaccess"
 
 # A planted script stands in for a file uploaded with a stolen deploy key.
 echo '<?php echo "ran";' >"$work/site/probe.php"
@@ -75,6 +75,13 @@ check "php file denied" 403 "$(status /probe.php)"
 check "csp header" "default-src 'self'" "$(header / content-security-policy | cut -d';' -f1)"
 check "nosniff header" "nosniff" "$(header / x-content-type-options)"
 check "hsts header" "max-age=31536000" "$(header / strict-transport-security)"
+
+if grep -B1 'RewriteCond %{HTTPS} off' "$work/htaccess.orig" | grep -qF 'RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/'; then
+	echo "ok    acme challenge exempt from the https redirect"
+else
+	echo "FAIL  acme challenge would be redirected to https"
+	fails=$((fails + 1))
+fi
 
 if grep -q 'RewriteCond %{HTTPS} off' "$work/htaccess.orig" &&
 	grep -q 'RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} \[R=301,L\]' "$work/htaccess.orig"; then

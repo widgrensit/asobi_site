@@ -53,6 +53,7 @@ htaccess(Routes) ->
         </IfModule>
 
         RewriteEngine On
+        RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
         RewriteCond %{HTTPS} off
         RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
         RewriteCond %{REQUEST_FILENAME}.html -f

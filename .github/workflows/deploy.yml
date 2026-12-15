@@ -68,7 +68,8 @@ jobs:
           SFTP_KEY: ${{ secrets.WEBHOSTING_SSH_KEY }}
         run: |
           # sync deletes whatever is not in _site, so it must only ever point
-          # at this site's own folder, never public_html itself.
+          # at this site's own folder, never public_html itself. .well-known/
+          # is left alone: the host writes Let's Encrypt's check files there.
           case "$SITE_DIR" in
             public_html/?*) ;;
             *) echo "::error::WEBHOSTING_DIR must be a folder under public_html/, got '$SITE_DIR'"; exit 1 ;;
@@ -87,6 +88,7 @@ jobs:
             --sftp-key-file "$key" \
             --sftp-known-hosts-file deploy/known_hosts \
             --sftp-disable-hashcheck \
+            --exclude '/.well-known/**' \
             --stats-one-line --stats 0
 
       - name: Live version
