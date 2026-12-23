@@ -217,6 +217,13 @@ is throttled to one per zone per minute and carries the count it suppressed.</p>
 <p><code>asobi.dgram.link_error</code> with <code>reason = bad_auth</code> is worth an alert. The engine
 link is loopback-only, so a failed authentication is either a misconfigured
 <code>dgram_link_secret</code> or something local that should not be talking to it.</p>
+<p><code>asobi.dgram.link_error</code> with <code>reason = version_mismatch</code> means the engine and
+gateway images carry different <code>asobi_dgram_gw</code> protocol versions, and the link
+will not come up until they match. Both ends log <code>dgram_link_version_mismatch</code>
+with the two versions. Deploy both images from the same asobi release. Against
+a gateway or engine from before asobi_dgram_gw 1.0, which has no version to
+report, the same skew looks like a dial timeout on the engine (&quot;dgram link
+unreachable&quot;) and <code>reason = short_auth</code> on the gateway.</p>
 <p><code>asobi.dgram.link_closed</code> on its own is not an outage: bindings already in the
 table keep working, so players stay on the plane while the engine restarts. What
 stops is new mints and revocations, and an undeliverable revocation is bounded by
@@ -242,8 +249,18 @@ clients still depend on it.</p>
 asobi.match.player_joined        asobi.match.player_left
 asobi.matchmaker.queued          asobi.matchmaker.removed
 asobi.matchmaker.deduped         asobi.matchmaker.formed
-asobi.matchmaker.failed
+asobi.matchmaker.failed          asobi.matchmaker.dropped
 </code></pre>
+<p><code>dropped{reason=no_live_session}</code> counts tickets that were matched but could
+not be seated because the player had disconnected while queued. It is
+deliberately NOT on <code>[asobi, error]</code>: on mobile that is the ordinary
+consequence of backgrounding the app or moving between networks, and counting
+it as an error would make the node's error rate track connection churn. A
+rising rate means players are abandoning the queue - look at wait times, not at
+the game.</p>
+<p><code>dropped{reason=already_in_match}</code> counts tickets whose player took a seat in a
+match that has not started after queueing. It should stay near zero: a steady
+rate is a client queueing in a loop.</p>
 <p>Queue depth is the number worth watching, and in a cluster it is per-node -
 each node's matchmaker holds its own tickets, so a fleet-wide total is a sum
 across nodes, not a reading from one. See <a href="/docs/clustering">Clustering</a>.</p>
@@ -536,6 +553,14 @@ is throttled to one per zone per minute and carries the count it suppressed.
 link is loopback-only, so a failed authentication is either a misconfigured
 `dgram_link_secret` or something local that should not be talking to it.
 
+`asobi.dgram.link_error` with `reason = version_mismatch` means the engine and
+gateway images carry different `asobi_dgram_gw` protocol versions, and the link
+will not come up until they match. Both ends log `dgram_link_version_mismatch`
+with the two versions. Deploy both images from the same asobi release. Against
+a gateway or engine from before asobi_dgram_gw 1.0, which has no version to
+report, the same skew looks like a dial timeout on the engine ("dgram link
+unreachable") and `reason = short_auth` on the gateway.
+
 `asobi.dgram.link_closed` on its own is not an outage: bindings already in the
 table keep working, so players stay on the plane while the engine restarts. What
 stops is new mints and revocations, and an undeliverable revocation is bounded by
@@ -568,8 +593,20 @@ asobi.match.started              asobi.match.finished
 asobi.match.player_joined        asobi.match.player_left
 asobi.matchmaker.queued          asobi.matchmaker.removed
 asobi.matchmaker.deduped         asobi.matchmaker.formed
-asobi.matchmaker.failed
+asobi.matchmaker.failed          asobi.matchmaker.dropped
 ```
+
+`dropped{reason=no_live_session}` counts tickets that were matched but could
+not be seated because the player had disconnected while queued. It is
+deliberately NOT on `[asobi, error]`: on mobile that is the ordinary
+consequence of backgrounding the app or moving between networks, and counting
+it as an error would make the node's error rate track connection churn. A
+rising rate means players are abandoning the queue - look at wait times, not at
+the game.
+
+`dropped{reason=already_in_match}` counts tickets whose player took a seat in a
+match that has not started after queueing. It should stay near zero: a steady
+rate is a client queueing in a loop.
 
 Queue depth is the number worth watching, and in a cluster it is per-node -
 each node's matchmaker holds its own tickets, so a fleet-wide total is a sum

@@ -59,7 +59,7 @@ picking one and wiring it up.</p>
 </tr>
 <tr>
 <td>Lifetime</td>
-<td>starts at <code>min_players</code>, gives up after 60s</td>
+<td>starts at <code>min_players</code>, gives up after <code>waiting_timeout</code> (60s)</td>
 <td>survives empty if <code>persistent</code></td>
 </tr>
 </tbody>
@@ -98,7 +98,8 @@ max_players = 8
 quick_play  = true   -- so match.find_or_create can bring the other two in
 listed      = true   -- so match.list can find it too
 </code></pre>
-<p>It gives up at <code>?WAITING_TIMEOUT</code> (60s) if the fourth never arrives.</p>
+<p>It gives up after 60 seconds if the fourth never arrives; see
+<a href="#the-waiting-timeout">the waiting timeout</a>.</p>
 <p>Before asobi v0.85.0 the matchmaker overwrote <code>min_players</code> with <code>match_size</code>,
 so declaring it was silently ignored and a waiting lobby needed an Erlang module
 in your release calling <code>asobi_match_sup:start_match/1</code>. That function still
@@ -141,11 +142,27 @@ end of round one, once the objective spawns, whenever the game says so. A
 closed match answers <code>match.locked</code>; a full one answers <code>match.full</code>. To turn
 away one specific player rather than everybody, return <code>nil</code> from
 <a href="/docs/lua/api#join-player_id-state-or-join-player_id-state-ctx"><code>join</code></a> instead.</p>
-<h3 id="the-60-second-timeout" tabindex="-1">The 60-second timeout</h3>
-<p>A match that does not reach <code>min_players</code> within 60 seconds stops itself. That
-value is fixed (<code>?WAITING_TIMEOUT</code> in <code>asobi_match_server</code>) and is not exposed
-per mode. Fine for quick play; too short if you want players assembling at their
-own pace.</p>
+<h3 id="the-waiting-timeout" tabindex="-1">The waiting timeout</h3>
+<p>A match that does not reach <code>min_players</code> within 60 seconds stops itself, by
+default. Fine for quick play; too short if you want players assembling at their own pace.</p>
+<p>Set <code>waiting_timeout</code> on the mode to change it. The value is in milliseconds,
+from 1 up to one hour:</p>
+<pre><code class="language-lua">match_size      = 2
+min_players     = 4
+max_players     = 4
+waiting_timeout = 300000   -- five minutes to find the other two
+</code></pre>
+<p>A value outside that range, or one that is not a number, is not applied. From
+a Lua script it is dropped with a <code>lua_config_global_ignored</code> warning that
+names the script, and the default stays: failing the load there would stop hot
+reload for every mode over one typo. Erlang mode config has no loader to warn
+from, so a bad value there, or from a caller of
+<code>asobi_match_sup:start_match/1</code>, makes the match refuse to start with
+<code>{error, {bad_config, waiting_timeout}}</code>.</p>
+<p>A waiting match counts towards <code>match_max</code> for as long as it waits, so a long
+timeout on a mode that rarely fills holds those slots. A player seated in a
+waiting match cannot queue for another one, so the matchmaker holds at most
+one such slot per player.</p>
 <h2 id="persistent-world-as-a-hub" tabindex="-1">Persistent world as a hub</h2>
 <p>For a town square people return to between games, use a world. This is the path
 a client can drive on its own.</p>
@@ -257,7 +274,7 @@ picking one and wiring it up.
 | Processes | 1 | 6 (instance sup, zone sup, zone manager, one zone, ticker, world server) |
 | Ticks while idle | none | yes, at `tick_rate` |
 | Presence | you broadcast it | free, from the tick loop |
-| Lifetime | starts at `min_players`, gives up after 60s | survives empty if `persistent` |
+| Lifetime | starts at `min_players`, gives up after `waiting_timeout` (60s) | survives empty if `persistent` |
 
 A waiting match is the cheaper shape, but the row above that decides it is
 "who can create one". Read the next section before choosing it.
@@ -306,7 +323,8 @@ quick_play  = true   -- so match.find_or_create can bring the other two in
 listed      = true   -- so match.list can find it too
 ```
 
-It gives up at `?WAITING_TIMEOUT` (60s) if the fourth never arrives.
+It gives up after 60 seconds if the fourth never arrives; see
+[the waiting timeout](#the-waiting-timeout).
 
 Before asobi v0.85.0 the matchmaker overwrote `min_players` with `match_size`,
 so declaring it was silently ignored and a waiting lobby needed an Erlang module
@@ -364,12 +382,33 @@ closed match answers `match.locked`; a full one answers `match.full`. To turn
 away one specific player rather than everybody, return `nil` from
 [`join`](https://asobi.dev/docs/lua/api#join-player_id-state-or-join-player_id-state-ctx) instead.
 
-### The 60-second timeout
+### The waiting timeout
 
-A match that does not reach `min_players` within 60 seconds stops itself. That
-value is fixed (`?WAITING_TIMEOUT` in `asobi_match_server`) and is not exposed
-per mode. Fine for quick play; too short if you want players assembling at their
-own pace.
+A match that does not reach `min_players` within 60 seconds stops itself, by
+default. Fine for quick play; too short if you want players assembling at their own pace.
+
+Set `waiting_timeout` on the mode to change it. The value is in milliseconds,
+from 1 up to one hour:
+
+```lua
+match_size      = 2
+min_players     = 4
+max_players     = 4
+waiting_timeout = 300000   -- five minutes to find the other two
+```
+
+A value outside that range, or one that is not a number, is not applied. From
+a Lua script it is dropped with a `lua_config_global_ignored` warning that
+names the script, and the default stays: failing the load there would stop hot
+reload for every mode over one typo. Erlang mode config has no loader to warn
+from, so a bad value there, or from a caller of
+`asobi_match_sup:start_match/1`, makes the match refuse to start with
+`{error, {bad_config, waiting_timeout}}`.
+
+A waiting match counts towards `match_max` for as long as it waits, so a long
+timeout on a mode that rarely fills holds those slots. A player seated in a
+waiting match cannot queue for another one, so the matchmaker holds at most
+one such slot per player.
 
 ## Persistent world as a hub
 

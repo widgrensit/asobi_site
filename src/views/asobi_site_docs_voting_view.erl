@@ -426,7 +426,7 @@ plus a <code>reason</code> field.</p>
 <tr>
 <td><code>vote_closed</code></td>
 <td><code>ws.request_failed</code></td>
-<td>The window and its 500ms grace period have passed</td>
+<td>The vote has already resolved</td>
 </tr>
 <tr>
 <td><code>veto_disabled</code></td>
@@ -444,9 +444,14 @@ plus a <code>reason</code> field.</p>
 session's <code>match_pid</code>, and joining a world sets <code>world_pid</code> instead, so a world
 vote can be started and broadcast but not cast from a client today. This is the
 same defect class as the Lua config above. Report both if they block you.</p>
-<h3 id="grace-period" tabindex="-1">Grace period</h3>
-<p>Votes arriving within 500ms of the window closing are still accepted, to absorb
-network latency.</p>
+<h3 id="no-grace-period" tabindex="-1">No grace period</h3>
+<p>A vote resolves and stops in one step, so there is no window in which a closed
+vote still accepts anything. A cast that arrives after the vote resolved gets
+<code>vote_closed</code>.</p>
+<p>Earlier versions of this guide promised a 500ms grace to absorb network
+latency. The server never delivered it - the code implementing it could not be
+reached - so it is retracted rather than documented. If you need late votes to
+count, widen <code>window_ms</code>.</p>
 <h2 id="server-push-frames" tabindex="-1">Server push frames</h2>
 <p>Shown here in the <code>match.</code> namespace; a world sends the same payloads under
 <code>world.</code>.</p>
@@ -869,7 +874,7 @@ plus a `reason` field.
 | `not_eligible` | `ws.request_failed` | The voter is not in the eligible or spectator pool |
 | `invalid_option` | `ws.request_failed` | `option_id` is not one of the vote's options |
 | `rate_limited` | `rate_limited` | `max_revotes` changes already used |
-| `vote_closed` | `ws.request_failed` | The window and its 500ms grace period have passed |
+| `vote_closed` | `ws.request_failed` | The vote has already resolved |
 | `veto_disabled` | `ws.request_failed` | `veto_enabled` is false for this vote |
 | `no_veto_tokens` | `ws.request_failed` | The player has spent every veto token |
 
@@ -878,10 +883,16 @@ session's `match_pid`, and joining a world sets `world_pid` instead, so a world
 vote can be started and broadcast but not cast from a client today. This is the
 same defect class as the Lua config above. Report both if they block you.
 
-### Grace period
+### No grace period
 
-Votes arriving within 500ms of the window closing are still accepted, to absorb
-network latency.
+A vote resolves and stops in one step, so there is no window in which a closed
+vote still accepts anything. A cast that arrives after the vote resolved gets
+`vote_closed`.
+
+Earlier versions of this guide promised a 500ms grace to absorb network
+latency. The server never delivered it - the code implementing it could not be
+reached - so it is retracted rather than documented. If you need late votes to
+count, widen `window_ms`.
 
 ## Server push frames
 
