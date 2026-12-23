@@ -466,9 +466,10 @@ mode declares none. How many others are already waiting is deliberately not
 reported.</p>
 <p>A mode that resolves to no game module is <code>unknown_mode</code>
 (<code>matchmaker.unknown_mode</code>); a full queue is <code>queue_full</code>
-(<code>matchmaker.queue_full</code>). Re-adding for a mode you already have an open
-ticket for returns that same ticket rather than a second one, and sets
-<code>already_queued</code> to <code>true</code>.</p>
+(<code>matchmaker.queue_full</code>); a player seated in a match that has not started is
+<code>already_in_match</code> (<code>matchmaker.already_in_match</code>). Re-adding for a mode you
+already have an open ticket for returns that same ticket rather than a second
+one, and sets <code>already_queued</code> to <code>true</code>.</p>
 <p><code>already_queued</code> exists so a reconnecting client can tell &quot;my resubmit was
 absorbed, my original wait still stands&quot; from &quot;freshly queued&quot;. Keep the
 elapsed timer running on <code>true</code> - <code>max_wait_seconds</code> counts from the ticket's
@@ -503,7 +504,9 @@ without being matched. It is gone; submit a new one to keep queuing.</p>
 </code></pre>
 <h3 id="matchmatchmaker_failed-server-push" tabindex="-1"><code>match.matchmaker_failed</code> (server push)</h3>
 <p>A group formed but the match could not be started, so everyone in it is back
-out of the queue. <code>reason</code> is <code>match_start_failed</code> or <code>no_game_module</code>.</p>
+out of the queue. <code>reason</code> is <code>match_start_failed</code> or <code>no_game_module</code>. With
+<code>already_in_match</code> only the receiving player is out: they took a seat in a
+match that has not started after queueing.</p>
 <pre><code class="language-json">{&quot;type&quot;: &quot;match.matchmaker_failed&quot;, &quot;payload&quot;: {&quot;reason&quot;: &quot;match_start_failed&quot;}}
 </code></pre>
 <h2 id="worlds" tabindex="-1">Worlds</h2>
@@ -1869,9 +1872,10 @@ reported.
 
 A mode that resolves to no game module is `unknown_mode`
 (`matchmaker.unknown_mode`); a full queue is `queue_full`
-(`matchmaker.queue_full`). Re-adding for a mode you already have an open
-ticket for returns that same ticket rather than a second one, and sets
-`already_queued` to `true`.
+(`matchmaker.queue_full`); a player seated in a match that has not started is
+`already_in_match` (`matchmaker.already_in_match`). Re-adding for a mode you
+already have an open ticket for returns that same ticket rather than a second
+one, and sets `already_queued` to `true`.
 
 `already_queued` exists so a reconnecting client can tell "my resubmit was
 absorbed, my original wait still stands" from "freshly queued". Keep the
@@ -1927,7 +1931,9 @@ without being matched. It is gone; submit a new one to keep queuing.
 ### `match.matchmaker_failed` (server push)
 
 A group formed but the match could not be started, so everyone in it is back
-out of the queue. `reason` is `match_start_failed` or `no_game_module`.
+out of the queue. `reason` is `match_start_failed` or `no_game_module`. With
+`already_in_match` only the receiving player is out: they took a seat in a
+match that has not started after queueing.
 
 ```json
 {"type": "match.matchmaker_failed", "payload": {"reason": "match_start_failed"}}

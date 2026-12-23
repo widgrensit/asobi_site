@@ -343,7 +343,7 @@ over HTTP like any other client. It was previously a separate project,
 a second deployment to secure and keep in step was the wrong shape for
 something an operator opens during an incident.</p>
 <h2 id="database-and-migrations" tabindex="-1">Database and migrations</h2>
-<p>Each node runs its own pgo pool through Kura. Migrations are Erlang modules in
+<p>Each node runs its own minato pool through Kura. Migrations are Erlang modules in
 <code>src/migrations/</code> and run at application start, before the supervision tree,
 via <code>kura_migrator:migrate(asobi_repo)</code> (<code>src/asobi_app.erl:16-22</code>).</p>
 <ul>
@@ -789,7 +789,7 @@ something an operator opens during an incident.
 
 ## Database and migrations
 
-Each node runs its own pgo pool through Kura. Migrations are Erlang modules in
+Each node runs its own minato pool through Kura. Migrations are Erlang modules in
 `src/migrations/` and run at application start, before the supervision tree,
 via `kura_migrator:migrate(asobi_repo)` (`src/asobi_app.erl:16-22`).
 

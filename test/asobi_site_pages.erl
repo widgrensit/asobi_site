@@ -20,18 +20,30 @@
     tree/1
 ]).
 
--spec routes() -> [tuple()].
+-export_type([page_route/0, route/0]).
+
+-type handler() :: fun(
+    (map()) -> {status, pos_integer(), #{binary() => binary()}, iodata()} | {status, pos_integer()}
+).
+-type page_route() :: {binary(), handler(), map()}.
+-type route() :: page_route() | {string(), string()}.
+
+-spec routes() -> [route()].
 routes() ->
     [#{routes := Routes}] = asobi_site_router:routes(prod),
     Routes.
 
 -spec paths() -> [binary() | string()].
 paths() ->
-    [element(1, R) || R <- routes()].
+    [path(R) || R <- routes()].
 
--spec route(binary()) -> tuple().
+-spec route(binary()) -> page_route().
 route(Path) ->
-    lists:keyfind(Path, 1, routes()).
+    [Route] = [R || {P, _Fun, _Opts} = R <- routes(), P =:= Path],
+    Route.
+
+path({Path, _Fun, _Opts}) -> Path;
+path({Path, _Dir}) -> Path.
 
 %% Render a route and assert its content type, returning the body.
 -spec body(binary(), binary()) -> binary().
@@ -53,9 +65,9 @@ is_md(_Path) -> false.
 md_path(~"/") -> ~"/index.md";
 md_path(Path) -> <<Path/binary, ".md">>.
 
--spec md_routes() -> [tuple()].
+-spec md_routes() -> [page_route()].
 md_routes() ->
-    [R || R <- routes(), is_md(element(1, R))].
+    [R || {Path, _Fun, _Opts} = R <- routes(), is_md(Path)].
 
 %% Routed, but not a page: probes, feeds, the dynamic blog template, a 301,
 %% and the machine-readable files themselves.

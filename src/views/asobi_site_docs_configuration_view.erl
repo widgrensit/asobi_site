@@ -37,6 +37,7 @@ scripts. No Erlang syntax needed.</p>
 match_size = 4
 max_players = 10
 min_players = 4     -- defaults to match_size; higher makes the match wait for backfill
+waiting_timeout = 120000   -- ms a match waits for min_players; defaults to 60000
 quick_play = true   -- defaults to FALSE for matches: without it match.find_or_create refuses
 strategy = &quot;fill&quot;
 bots = { script = &quot;bots/arena_bot.lua&quot; }
@@ -67,7 +68,13 @@ bots = { script = &quot;bots/arena_bot.lua&quot; }
 <td><code>min_players</code></td>
 <td>no</td>
 <td><code>match_size</code></td>
-<td>Players needed before the loop starts. Higher than <code>match_size</code> spawns a match that waits for backfill, and gives up after 60s</td>
+<td>Players needed before the loop starts. Higher than <code>match_size</code> spawns a match that waits for backfill, and gives up after <code>waiting_timeout</code></td>
+</tr>
+<tr>
+<td><code>waiting_timeout</code></td>
+<td>no</td>
+<td><code>60000</code></td>
+<td>Milliseconds a match waits to reach <code>min_players</code> before it stops, from 1 up to one hour. See <a href="https://hexdocs.pm/asobi/lobbies.html#the-waiting-timeout">the waiting timeout</a></td>
 </tr>
 <tr>
 <td><code>strategy</code></td>
@@ -284,6 +291,16 @@ have.</p>
 <td>Maximum players per instance</td>
 </tr>
 <tr>
+<td><code>min_players</code></td>
+<td><code>match_size</code></td>
+<td>Players a match needs before its loop starts. Higher than <code>match_size</code> makes it wait for backfill</td>
+</tr>
+<tr>
+<td><code>waiting_timeout</code></td>
+<td><code>60000</code></td>
+<td>Milliseconds a match waits for <code>min_players</code>, from 1 up to 3600000. A value outside that makes every match of the mode refuse to start with <code>{bad_config, waiting_timeout}</code></td>
+</tr>
+<tr>
 <td><code>strategy</code></td>
 <td><code>fill</code></td>
 <td>Matchmaking strategy: <code>fill</code>, <code>skill_based</code>, or a custom module</td>
@@ -353,6 +370,13 @@ There is no environment variable for it.</p>
 <p>The queue and its tickets live in this node's own process. Players queuing
 against different nodes never match each other - see
 <a href="/docs/clustering">Clustering</a>.</p>
+<h2 id="listing-calls" tabindex="-1">Listing calls</h2>
+<pre><code class="language-erlang">{info_call_timeout_ms, 5000}   %% ms, from 100 to 60000 (default 5000)
+</code></pre>
+<p>How long a listing, <code>match.find_or_create</code> or <code>world.find_or_create</code>, or a
+<code>get_info</code> waits for one match or world server to answer. One that does not
+answer in time is left out of the listing, so a stuck match cannot hold up
+the lobby for everyone. A value out of range is ignored.</p>
 <h2 id="sessions" tabindex="-1">Sessions</h2>
 <p>Nothing to configure. Access tokens last 60 minutes and refresh tokens 30 days,
 from nova_auth's defaults, and <code>asobi_auth:config/0</code> does not override them.
@@ -1071,11 +1095,13 @@ global cap is checked first.</p>
 <p>Matches have a node-wide cap of their own:</p>
 <pre><code class="language-erlang">{match_max, 1000}            %% default 1000
 </code></pre>
-<p>It bounds <code>match.find_or_create</code>, and answers <code>match_capacity_reached</code>. The
-matchmaker used to bound match creation implicitly - forming one took
-<code>match_size</code> queued tickets - and that bound disappears once a single player can
-create a match. There is no per-player match cap: matches carry no owner, unlike
-worlds.</p>
+<p>It bounds every route that starts a match. <code>match.find_or_create</code> answers
+<code>match_capacity_reached</code>. The matchmaker keeps a formed group queued until a
+slot frees or its tickets expire. The cap is checked, not reserved, so two
+routes that start a match at the same moment can pass it by one.</p>
+<p>There is no per-player match cap: matches carry no owner, unlike worlds. What
+stops one player holding many is narrower: a player seated in a match that has
+not started cannot queue for another (<code>matchmaker.already_in_match</code>).</p>
 <h2 id="join-rate" tabindex="-1">Join rate</h2>
 <p>Joins are bounded per player, not per IP:</p>
 <pre><code class="language-erlang">{rate_limits, #{
@@ -1326,6 +1352,7 @@ Declare settings as globals at the top of your match script:
 match_size = 4
 max_players = 10
 min_players = 4     -- defaults to match_size; higher makes the match wait for backfill
+waiting_timeout = 120000   -- ms a match waits for min_players; defaults to 60000
 quick_play = true   -- defaults to FALSE for matches: without it match.find_or_create refuses
 strategy = "fill"
 bots = { script = "bots/arena_bot.lua" }
@@ -1335,7 +1362,8 @@ bots = { script = "bots/arena_bot.lua" }
 |--------|----------|---------|-------------|
 | `match_size` | yes | none | Minimum players to start a match |
 | `max_players` | no | `match_size` | Maximum players per match |
-| `min_players` | no | `match_size` | Players needed before the loop starts. Higher than `match_size` spawns a match that waits for backfill, and gives up after 60s |
+| `min_players` | no | `match_size` | Players needed before the loop starts. Higher than `match_size` spawns a match that waits for backfill, and gives up after `waiting_timeout` |
+| `waiting_timeout` | no | `60000` | Milliseconds a match waits to reach `min_players` before it stops, from 1 up to one hour. See [the waiting timeout](https://hexdocs.pm/asobi/lobbies.html#the-waiting-timeout) |
 | `strategy` | no | `"fill"` | `"fill"`, `"skill_based"`, or a custom module |
 | `bots` | no | none | `{ script = "path/to/bot.lua" }` - see [Bots](https://asobi.dev/docs/lua/bots) |
 | `game_type` | no | `"match"` | `"match"` or `"world"` |
@@ -1466,6 +1494,8 @@ Shorthand (Erlang module only):
 | `module` | required | Erlang module or `{lua, "path.lua"}` |
 | `match_size` | `2` | Players needed to start a match |
 | `max_players` | `match_size` for matches, `500` for worlds | Maximum players per instance |
+| `min_players` | `match_size` | Players a match needs before its loop starts. Higher than `match_size` makes it wait for backfill |
+| `waiting_timeout` | `60000` | Milliseconds a match waits for `min_players`, from 1 up to 3600000. A value outside that makes every match of the mode refuse to start with `{bad_config, waiting_timeout}` |
 | `strategy` | `fill` | Matchmaking strategy: `fill`, `skill_based`, or a custom module |
 | `skill_window` | `200` | Initial skill difference allowed (`skill_based` only) |
 | `skill_expand_rate` | `50` | Window expansion per 5 seconds (`skill_based` only) |
@@ -1524,6 +1554,17 @@ There is no environment variable for it.
 The queue and its tickets live in this node's own process. Players queuing
 against different nodes never match each other - see
 [Clustering](https://asobi.dev/docs/clustering).
+
+## Listing calls
+
+```erlang
+{info_call_timeout_ms, 5000}   %% ms, from 100 to 60000 (default 5000)
+```
+
+How long a listing, `match.find_or_create` or `world.find_or_create`, or a
+`get_info` waits for one match or world server to answer. One that does not
+answer in time is left out of the listing, so a stuck match cannot hold up
+the lobby for everyone. A value out of range is ignored.
 
 ## Sessions
 
@@ -2198,11 +2239,14 @@ Matches have a node-wide cap of their own:
 {match_max, 1000}            %% default 1000
 ```
 
-It bounds `match.find_or_create`, and answers `match_capacity_reached`. The
-matchmaker used to bound match creation implicitly - forming one took
-`match_size` queued tickets - and that bound disappears once a single player can
-create a match. There is no per-player match cap: matches carry no owner, unlike
-worlds.
+It bounds every route that starts a match. `match.find_or_create` answers
+`match_capacity_reached`. The matchmaker keeps a formed group queued until a
+slot frees or its tickets expire. The cap is checked, not reserved, so two
+routes that start a match at the same moment can pass it by one.
+
+There is no per-player match cap: matches carry no owner, unlike worlds. What
+stops one player holding many is narrower: a player seated in a match that has
+not started cannot queue for another (`matchmaker.already_in_match`).
 
 ## Join rate
 

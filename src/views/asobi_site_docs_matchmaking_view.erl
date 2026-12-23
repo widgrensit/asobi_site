@@ -95,6 +95,10 @@ already queued returns the existing ticket rather than a second one, so a
 double-tapped &quot;find match&quot; cannot match you with yourself. An unregistered mode
 is rejected with <code>matchmaker.unknown_mode</code>, and a full queue with
 <code>matchmaker.queue_full</code>.</p>
+<p>A player seated in a match that has not started cannot queue: the request is
+refused with <code>matchmaker.already_in_match</code>. Leave that match first, or wait for
+it to start or give up. Without this, each ticket would seat the player in one
+more match that waits out its own <a href="https://hexdocs.pm/asobi/lobbies.html#the-waiting-timeout">waiting timeout</a>.</p>
 <h2 id="checking-a-ticket" tabindex="-1">Checking a ticket</h2>
 <pre><code class="language-bash">curl http://localhost:8084/api/v1/matchmaker/&lt;ticket_id&gt; \
   -H 'Authorization: Bearer &lt;token&gt;'
@@ -108,11 +112,23 @@ an unknown one <code>404 matchmaker.ticket_not_found</code>.</p>
 <p>A <strong>match</strong> that fails to spawn - the game's Lua <code>init</code> crashed, say - is
 re-queued and retried. After three attempts the group is given up on and each
 player receives <code>match.matchmaker_failed</code>.</p>
+<p>A ticket outlives a disconnect, so a client that reconnects before its group
+forms keeps its place. A player with no live connection at the moment the group
+forms is dropped from it, with no push since there is nobody to push to, and
+the rest of the group stays queued. On reconnect <code>matchmaker.add</code> then answers
+with a new ticket and <code>already_queued: false</code>. This applies to a ticket taken
+over REST as well: the match is played over the WebSocket, so it has to be open
+by then.</p>
+<p>An Erlang caller of <code>asobi_matchmaker:add/2</code> that queues a participant with no
+session of its own, such as a bot it starts once the match exists, passes
+<code>presence =&gt; deferred</code> to keep the ticket.</p>
+<p>A group that forms while the node is running <code>match_max</code> matches is not a
+failure. It keeps its tickets and waits for a slot, and each ticket still
+expires at <code>max_wait_seconds</code>.</p>
 <p>A <strong>world</strong> spawn is detached from the matchmaker tick so a slow world cannot
 stall the queue, which leaves no handle to re-queue the group. Worlds therefore
 fail fast: the first error or crash notifies the players once, with no retry.</p>
-<p>Both paths use one of two coarse reasons, and neither ever carries the raw
-crash:</p>
+<p>The reasons are coarse, and none ever carries the raw crash:</p>
 <table>
 <thead>
 <tr>
@@ -128,6 +144,10 @@ crash:</p>
 <tr>
 <td><code>no_game_module</code></td>
 <td>The mode resolves to no game module - unconfigured, or a Lua mode in a release with no scripting runtime</td>
+</tr>
+<tr>
+<td><code>already_in_match</code></td>
+<td>The player was seated in a match that has not started between queueing and the group forming. Only that player is dropped; the rest of the group stays queued</td>
 </tr>
 </tbody>
 </table>
@@ -378,6 +398,11 @@ double-tapped "find match" cannot match you with yourself. An unregistered mode
 is rejected with `matchmaker.unknown_mode`, and a full queue with
 `matchmaker.queue_full`.
 
+A player seated in a match that has not started cannot queue: the request is
+refused with `matchmaker.already_in_match`. Leave that match first, or wait for
+it to start or give up. Without this, each ticket would seat the player in one
+more match that waits out its own [waiting timeout](https://hexdocs.pm/asobi/lobbies.html#the-waiting-timeout).
+
 ## Checking a ticket
 
 ```bash
@@ -400,17 +425,33 @@ A **match** that fails to spawn - the game's Lua `init` crashed, say - is
 re-queued and retried. After three attempts the group is given up on and each
 player receives `match.matchmaker_failed`.
 
+A ticket outlives a disconnect, so a client that reconnects before its group
+forms keeps its place. A player with no live connection at the moment the group
+forms is dropped from it, with no push since there is nobody to push to, and
+the rest of the group stays queued. On reconnect `matchmaker.add` then answers
+with a new ticket and `already_queued: false`. This applies to a ticket taken
+over REST as well: the match is played over the WebSocket, so it has to be open
+by then.
+
+An Erlang caller of `asobi_matchmaker:add/2` that queues a participant with no
+session of its own, such as a bot it starts once the match exists, passes
+`presence => deferred` to keep the ticket.
+
+A group that forms while the node is running `match_max` matches is not a
+failure. It keeps its tickets and waits for a slot, and each ticket still
+expires at `max_wait_seconds`.
+
 A **world** spawn is detached from the matchmaker tick so a slow world cannot
 stall the queue, which leaves no handle to re-queue the group. Worlds therefore
 fail fast: the first error or crash notifies the players once, with no retry.
 
-Both paths use one of two coarse reasons, and neither ever carries the raw
-crash:
+The reasons are coarse, and none ever carries the raw crash:
 
 | `reason` | Meaning |
 |---|---|
 | `match_start_failed` | The match or world could not be started, or the join fan-out crashed |
 | `no_game_module` | The mode resolves to no game module - unconfigured, or a Lua mode in a release with no scripting runtime |
+| `already_in_match` | The player was seated in a match that has not started between queueing and the group forming. Only that player is dropped; the rest of the group stays queued |
 
 ```json
 {"type": "match.matchmaker_failed", "payload": {"reason": "match_start_failed"}}

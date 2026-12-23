@@ -7,7 +7,7 @@
 -type html() ::
     binary()
     | integer()
-    | {raw, iodata()}
+    | {raw, binary()}
     | {atom(), [attr()]}
     | {atom(), [attr()], html()}
     | [html()].
@@ -20,13 +20,13 @@
 document(Tree) ->
     [<<"<!DOCTYPE html>\n">>, render(Tree)].
 
--spec render(html()) -> iolist().
+-spec render(html()) -> iodata().
 render(Bin) when is_binary(Bin) ->
     esc_text(Bin);
-render(Int) when is_integer(Int) ->
-    Int;
-render({raw, IoData}) ->
-    IoData;
+render(Char) when is_integer(Char) ->
+    <<Char/utf8>>;
+render({raw, Bin}) when is_binary(Bin) ->
+    Bin;
 render({Tag, Attrs}) when is_atom(Tag), is_list(Attrs) ->
     render({Tag, Attrs, []});
 render({Tag, Attrs, Children}) when is_atom(Tag) ->
@@ -60,8 +60,8 @@ render_view(Mod, Props) ->
     Mod:render(Bindings).
 
 raw(Bin) when is_binary(Bin) -> Bin;
-raw(Int) when is_integer(Int) -> Int;
-raw({raw, IoData}) -> IoData;
+raw(Char) when is_integer(Char) -> <<Char/utf8>>;
+raw({raw, Bin}) when is_binary(Bin) -> Bin;
 raw(List) when is_list(List) -> [raw(Node) || Node <- List].
 
 attrs(Attrs) ->
