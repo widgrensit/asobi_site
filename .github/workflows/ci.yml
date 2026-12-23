@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   ci:
-    uses: Taure/erlang-ci/.github/workflows/ci.yml@v2.5.1
+    uses: Taure/erlang-ci/.github/workflows/ci.yml@v2.13.3
     permissions:
       contents: write
       pull-requests: write
@@ -41,5 +41,6 @@ jobs:
       enable-coverage: false
       enable-ex-doc: false
       enable-mutate: false
-      enable-elp-eqwalize: false
+      enable-elp-eqwalize: true
+      elp-eqwalize-scope: 'all'
     secrets: inherit

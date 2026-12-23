@@ -68,8 +68,8 @@ jobs:
       - uses: erlef/setup-beam@v1
         with:
           version-type: strict
-          otp-version: '28.0.4'
-          rebar3-version: '3.26.0'
+          otp-version: '29.2.1'
+          rebar3-version: '3.28.0'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

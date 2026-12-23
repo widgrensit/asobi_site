@@ -43,8 +43,8 @@ all() ->
 
 rendered() ->
     [
-        {element(1, R), asobi_site_pages:body(element(1, R), ?MD)}
-     || R <- asobi_site_pages:md_routes()
+        {Path, asobi_site_pages:body(Path, ?MD)}
+     || {Path, _Fun, _Opts} <- asobi_site_pages:md_routes()
     ].
 
 %% Every routed page except the dynamic blog-post template, whose path carries
