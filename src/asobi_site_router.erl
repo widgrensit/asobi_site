@@ -1,7 +1,7 @@
 -module(asobi_site_router).
 -behaviour(nova_router).
 
--export([routes/1]).
+-export([routes/1, redirects/0]).
 
 -spec routes(atom()) -> [map()].
 routes(_Environment) ->
@@ -14,7 +14,7 @@ routes(_Environment) ->
             %% .md appended), so a page cannot exist without one.
             routes => lists:flatten([
                 page(~"/", asobi_site_home_view, home),
-                moved(~"/cloud", ~"/docs/self-host"),
+                [moved(From, To) || {From, To} <- redirects()],
                 page(~"/unreal", asobi_site_unreal_view, sdks),
                 page(~"/unity", asobi_site_unity_view, sdks),
                 page(~"/godot", asobi_site_godot_view, sdks),
@@ -36,7 +36,6 @@ routes(_Environment) ->
                 docs(~"/docs/self-host", asobi_site_docs_selfhost_view),
                 docs(~"/docs/lua/api", asobi_site_docs_lua_api_view),
                 docs(~"/docs/erlang/api", asobi_site_docs_erlang_api_view),
-                moved(~"/docs/erlang/getting-started", ~"/docs/erlang/api"),
                 docs(~"/docs/lua/callbacks", asobi_site_docs_lua_callbacks_view),
                 docs(~"/docs/lua/cookbook", asobi_site_docs_lua_cookbook_view),
                 docs(~"/docs/tutorials/tic-tac-toe", asobi_site_docs_tictactoe_view),
@@ -55,7 +54,6 @@ routes(_Environment) ->
                 docs(~"/docs/learn/world-run", asobi_site_docs_learn_world_run_view),
                 docs(~"/docs/learn/world-end", asobi_site_docs_learn_world_end_view),
                 docs(~"/docs/learn/where-next", asobi_site_docs_learn_where_next_view),
-                moved(~"/docs/cloud", ~"/docs/self-host"),
                 docs(~"/docs/authentication", asobi_site_docs_auth_view),
                 docs(~"/docs/protocols/websocket", asobi_site_docs_websocket_view),
                 docs(~"/docs/protocols/rest", asobi_site_docs_rest_view),
@@ -125,6 +123,16 @@ routes(_Environment) ->
                 {"/assets/[...]", "static/assets"}
             ])
         }
+    ].
+
+%% Retired URLs kept resolving. Exported so the sitemap and llms.txt can tell a
+%% 301 from a page without rendering every route.
+-spec redirects() -> [{binary(), binary()}].
+redirects() ->
+    [
+        {~"/cloud", ~"/docs/self-host"},
+        {~"/docs/cloud", ~"/docs/self-host"},
+        {~"/docs/erlang/getting-started", ~"/docs/erlang/api"}
     ].
 
 page(Path, View, Active) ->

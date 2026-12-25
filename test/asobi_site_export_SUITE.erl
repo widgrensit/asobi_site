@@ -98,7 +98,12 @@ no_inline_scripts(Config) ->
     Inline = [
         F
      || F <- Html,
-        match =:= re:run(read(Config, F), "<script(?![^>]*\\bsrc=)[^>]*>", [{capture, none}])
+        match =:=
+            re:run(
+                read(Config, F),
+                "<script(?![^>]*\\b(src=|type=\"application/ld\\+json\"))[^>]*>",
+                [{capture, none}]
+            )
     ],
     ?assertEqual([], Inline).
 

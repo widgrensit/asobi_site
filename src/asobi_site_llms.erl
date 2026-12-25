@@ -10,8 +10,9 @@
 %%      Clanforge"), and a description that distinguishes nothing is worse
 %%      than none because the agent pays tokens for it either way.
 %%   2. Coverage is enforced, not remembered. Every routed path is either
-%%      indexed below or named in exclusions/0, and asobi_site_router_SUITE
-%%      fails the build otherwise. A stale index is worse than no index: an
+%%      indexed below, named in exclusions/0, or a 301 from
+%%      asobi_site_router:redirects/0, and asobi_site_router_SUITE fails the
+%%      build otherwise. A stale index is worse than no index: an
 %%      agent trusts it as a complete map and stops looking.
 -module(asobi_site_llms).
 
@@ -461,8 +462,9 @@ sections() ->
     ].
 
 %% Routed paths deliberately absent from llms.txt, each with the reason.
-%% asobi_site_router_SUITE asserts this list plus sections/0 covers every
-%% route, so a new page cannot be added without a decision being recorded.
+%% asobi_site_router_SUITE asserts this list, sections/0 and the router's
+%% redirects cover every route, so a new page cannot be added without a
+%% decision being recorded.
 -spec exclusions() -> [binary()].
 exclusions() ->
     [
@@ -489,9 +491,6 @@ exclusions() ->
         ~"/heartbeat",
         ~"/blog/rss.xml",
         ~"/blog/:slug",
-        ~"/docs/erlang/getting-started",
-        ~"/cloud",
-        ~"/docs/cloud",
         ~"/llms.txt",
         ~"/robots.txt",
         ~"/sitemap.xml"
