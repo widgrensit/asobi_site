@@ -244,9 +244,14 @@ sitemap_url(Path, Date) ->
 sitemap_paths() ->
     [#{routes := Routes}] = asobi_site_router:routes(prod),
     Paths = [element(1, R) || R <- Routes],
+    Moved = [From || {From, _To} <- asobi_site_router:redirects()],
     lists:sort([
         P
-     || P <- Paths, is_binary(P), not lists:member(P, non_pages()), not is_markdown(P)
+     || P <- Paths,
+        is_binary(P),
+        not lists:member(P, non_pages()),
+        not lists:member(P, Moved),
+        not is_markdown(P)
     ]).
 
 %% The .md twin is an alternate representation of a page, not a second page.
@@ -254,14 +259,13 @@ sitemap_paths() ->
 is_markdown(Path) -> binary:longest_common_suffix([Path, ~".md"]) =:= 3.
 
 %% Routed, but not a page a crawler should index: a health probe, a feed, the
-%% dynamic blog template (expanded per post above), a 301, and the machine
-%% files themselves.
+%% dynamic blog template (expanded per post above), and the machine files
+%% themselves. Redirects are dropped separately, from the router's own list.
 non_pages() ->
     [
         ~"/heartbeat",
         ~"/blog/rss.xml",
         ~"/blog/:slug",
-        ~"/docs/erlang/getting-started",
         ~"/llms.txt",
         ~"/robots.txt",
         ~"/sitemap.xml"

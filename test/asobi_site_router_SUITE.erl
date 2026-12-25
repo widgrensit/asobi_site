@@ -17,7 +17,8 @@
     llms_txt_entries_are_well_formed/1,
     llms_txt_is_plain_text/1,
     robots_txt_points_at_the_sitemap/1,
-    sitemap_covers_every_page/1
+    sitemap_covers_every_page/1,
+    home_has_json_ld/1
 ]).
 
 -include_lib("common_test/include/ct.hrl").
@@ -34,7 +35,8 @@ all() ->
         llms_txt_entries_are_well_formed,
         llms_txt_is_plain_text,
         robots_txt_points_at_the_sitemap,
-        sitemap_covers_every_page
+        sitemap_covers_every_page,
+        home_has_json_ld
     ].
 
 %%====================================================================
@@ -65,11 +67,12 @@ llms_entries() ->
 %% be indexed that is no longer routed.
 llms_txt_indexes_every_route(_Config) ->
     Indexed = [P || {P, _T, _D} <- llms_entries()],
-    Known = Indexed ++ asobi_site_llms:exclusions(),
+    Known = Indexed ++ asobi_site_llms:exclusions() ++ moved(),
     Routed = [P || P <- paths(), is_binary(P), not asobi_site_pages:is_md(P)],
     ?assertEqual([], [P || P <- Routed, not lists:member(P, Known)]),
     ?assertEqual([], [P || P <- Indexed, not lists:member(P, Routed)]),
     ?assertEqual([], [P || P <- asobi_site_llms:exclusions(), not lists:member(P, Routed)]),
+    ?assertEqual([], [P || P <- Indexed ++ asobi_site_llms:exclusions(), lists:member(P, moved())]),
     %% llms.txt links the .md variant of every entry, so each must resolve.
     ?assertEqual(
         [], [P || P <- Indexed, not lists:member(<<P/binary, ".md">>, paths())]
@@ -105,7 +108,7 @@ robots_txt_points_at_the_sitemap(_Config) ->
 
 %% The sitemap is derived from the router, so this asserts the derivation
 %% rather than a list: every routed page appears exactly once with an
-%% absolute URL, every blog post is expanded, and no non-page leaks in.
+%% absolute URL, every blog post is expanded, and no non-page or 301 leaks in.
 sitemap_covers_every_page(_Config) ->
     Xml = asobi_site_pages:body(~"/sitemap.xml", ~"application/xml; charset=utf-8"),
     {match, Matches} = re:run(Xml, ~"<loc>(.*?)</loc>", [global, {capture, all_but_first, binary}]),
@@ -114,14 +117,34 @@ sitemap_covers_every_page(_Config) ->
     ?assertEqual(lists:usort(Locs), lists:sort(Locs)),
     [
         ?assert(lists:member(<<"https://asobi.dev", P/binary>>, Locs))
-     || P <- [~"/", ~"/docs", ~"/docs/quickstart", ~"/cloud", ~"/privacy"]
+     || P <- [~"/", ~"/docs", ~"/docs/quickstart", ~"/cloud-terms", ~"/privacy"]
     ],
     [
         ?assertNot(lists:member(<<"https://asobi.dev", P/binary>>, Locs))
-     || P <- [~"/heartbeat", ~"/blog/:slug", ~"/sitemap.xml", ~"/docs/erlang/getting-started"]
+     || P <- [~"/heartbeat", ~"/blog/:slug", ~"/sitemap.xml", ~"/cloud"] ++ moved()
     ],
     Slug = maps:get(slug, hd(asobi_site_blog_posts:all())),
     ?assert(lists:member(<<"https://asobi.dev/blog/", Slug/binary>>, Locs)).
+
+%% Organization and repository facts for search engines. Decoded rather than
+%% string-matched, so a broken document fails here instead of in a crawler.
+home_has_json_ld(_Config) ->
+    Html = asobi_site_pages:body(~"/", ~"text/html; charset=utf-8"),
+    {match, [Body]} = re:run(
+        Html,
+        "<script type=\"application/ld\\+json\">(.*?)</script>",
+        [{capture, all_but_first, binary}, dotall]
+    ),
+    #{~"@context" := ~"https://schema.org", ~"@graph" := [Org, Code]} = json:decode(Body),
+    #{~"@type" := ~"Organization", ~"@id" := Id, ~"name" := ~"Widgrens IT AB"} = Org,
+    #{
+        ~"@type" := ~"SoftwareSourceCode",
+        ~"codeRepository" := ~"https://github.com/widgrensit/asobi",
+        ~"publisher" := #{~"@id" := Id}
+    } = Code,
+    ?assertEqual(nomatch, binary:match(Body, ~"license")).
+
+moved() -> [From || {From, _To} <- asobi_site_router:redirects()].
 
 %% Every routed controller must return valid iodata - the missing-binding
 %% crash that took the site down on /blog/:slug renders fine here.

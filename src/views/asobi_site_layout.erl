@@ -3,6 +3,9 @@
 
 -export([render/1]).
 
+-define(DESCRIPTION, ~"Open-source multiplayer game backend built on Erlang/OTP.").
+-define(ORG, ~"https://widgrensit.com/#organization").
+
 -spec render(map()) -> asobi_site_html:html().
 render(Bindings) ->
     ?html(
@@ -15,7 +18,7 @@ render(Bindings) ->
                 {meta,
                     [
                         {name, ~"description"},
-                        {content, ~"Open-source multiplayer game backend built on Erlang/OTP."}
+                        {content, ?DESCRIPTION}
                     ],
                     []},
                 %% Fonts — self-hosted (Fraunces, Instrument Sans, JetBrains Mono)
@@ -47,12 +50,13 @@ render(Bindings) ->
                 {meta,
                     [
                         {property, ~"og:description"},
-                        {content, ~"Open-source multiplayer game backend built on Erlang/OTP."}
+                        {content, ?DESCRIPTION}
                     ],
                     []},
                 {meta, [{property, ~"og:image"}, {content, ~"/assets/img/og-image.png"}], []},
                 {meta, [{name, ~"twitter:card"}, {content, ~"summary_large_image"}], []},
                 {meta, [{name, ~"twitter:image"}, {content, ~"/assets/img/og-image.png"}], []},
+                json_ld(),
                 %% Plausible Analytics (Estonia-based, data hosted in EU, no cookies).
                 %% Per-site script ID encodes the domain; no `data-domain` attribute.
                 {script,
@@ -71,3 +75,36 @@ render(Bindings) ->
             ]}
         ]}
     ).
+
+%% A data block, not a script: browsers never execute application/ld+json, so
+%% the CSP's ban on inline scripts does not apply. "<" is escaped so no value
+%% can close the element early.
+json_ld() ->
+    Json = iolist_to_binary(json:encode(schema())),
+    {script, [{type, ~"application/ld+json"}], [
+        {raw, binary:replace(Json, ~"<", <<"\\u003c">>, [global])}
+    ]}.
+
+schema() ->
+    #{
+        ~"@context" => ~"https://schema.org",
+        ~"@graph" => [
+            #{
+                ~"@type" => ~"Organization",
+                ~"@id" => ?ORG,
+                ~"name" => ~"Widgrens IT AB",
+                ~"url" => ~"https://widgrensit.com",
+                ~"sameAs" => [~"https://github.com/widgrensit"]
+            },
+            #{
+                ~"@type" => ~"SoftwareSourceCode",
+                ~"name" => ~"asobi",
+                ~"url" => ~"https://asobi.dev",
+                ~"codeRepository" => ~"https://github.com/widgrensit/asobi",
+                ~"programmingLanguage" => ~"Erlang",
+                ~"description" => ?DESCRIPTION,
+                ~"author" => #{~"@id" => ?ORG},
+                ~"publisher" => #{~"@id" => ?ORG}
+            }
+        ]
+    }.

@@ -69,21 +69,18 @@ md_path(Path) -> <<Path/binary, ".md">>.
 md_routes() ->
     [R || {Path, _Fun, _Opts} = R <- routes(), is_md(Path)].
 
-%% Routed, but not a page: probes, feeds, the dynamic blog template, a 301,
-%% and the machine-readable files themselves.
+%% Routed, but not a page: probes, feeds, the dynamic blog template, the
+%% 301s, and the machine-readable files themselves.
 -spec not_a_page() -> [binary()].
 not_a_page() ->
     [
         ~"/heartbeat",
         ~"/blog/rss.xml",
         ~"/blog/:slug",
-        ~"/docs/erlang/getting-started",
-        ~"/cloud",
-        ~"/docs/cloud",
         ~"/llms.txt",
         ~"/robots.txt",
         ~"/sitemap.xml"
-    ].
+    ] ++ [From || {From, _To} <- asobi_site_router:redirects()].
 
 %% Every view module, from the .app (rebar3 populates {modules, []} from src/).
 %% The blog post view is excluded: its mount/1 needs a slug binding, and its
